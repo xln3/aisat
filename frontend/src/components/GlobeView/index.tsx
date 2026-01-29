@@ -15,15 +15,28 @@ const {
   SceneMode,
   defined,
   ScreenSpaceEventType,
-  ArcGisMapServerImageryProvider,
   JulianDate,
   ClockStep,
   Material,
+  Terrain,
+  Ion,
+  ImageryLayer,
+  IonWorldImageryStyle,
+  OpenStreetMapImageryProvider,
 } = Cesium;
 
 import { useSatelliteStore } from '../../stores/satelliteStore';
 import type { Satellite } from '../../types/satellite';
 import './GlobeView.css';
+
+// Cesium Ion 令牌 - 用于访问 World Terrain 等资源
+// 在 frontend/.env 文件中设置 VITE_CESIUM_ION_TOKEN
+// 免费获取: https://cesium.com/ion/tokens
+const CESIUM_ION_TOKEN = import.meta.env.VITE_CESIUM_ION_TOKEN as string | undefined;
+console.log('Cesium Ion Token:', CESIUM_ION_TOKEN ? '已配置' : '未配置');
+if (CESIUM_ION_TOKEN) {
+  Ion.defaultAccessToken = CESIUM_ION_TOKEN;
+}
 
 interface GlobeViewProps {
   is2D?: boolean;
@@ -56,9 +69,13 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   const satelliteRecordsRef = useRef<Map<number, SatelliteRecord>>(new Map());
   const animationFrameRef = useRef<number>(0);
   const selectedOrbitRef = useRef<Cesium.Polyline | null>(null);
+  const labelsLayerRef = useRef<Cesium.ImageryLayer | null>(null);
 
   const [showOrbits, setShowOrbits] = useState(true);
   const [showLighting, setShowLighting] = useState(true);
+  const [showTerrain, setShowTerrain] = useState(true);
+  const [showLabels, setShowLabels] = useState(false);
+  const [terrainLoaded, setTerrainLoaded] = useState(false);
 
   const {
     satellites,
@@ -181,9 +198,17 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   useEffect(() => {
     if (!containerRef.current || viewerRef.current) return;
 
-    const imageryProvider = new ArcGisMapServerImageryProvider({
-      url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
-    });
+    // 只有配置了 Ion 令牌时才加载 World Terrain
+    const terrainOption = CESIUM_ION_TOKEN
+      ? Terrain.fromWorldTerrain({
+          requestVertexNormals: true,  // 启用法线，改善光照效果
+          requestWaterMask: true,      // 启用水面遮罩，区分陆地和海洋
+        })
+      : undefined;
+
+    if (CESIUM_ION_TOKEN) {
+      setTerrainLoaded(true);
+    }
 
     const viewer = new Viewer(containerRef.current, {
       animation: false,
@@ -198,7 +223,11 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       navigationHelpButton: false,
       scene3DOnly: !is2D,
       sceneMode: is2D ? SceneMode.SCENE2D : SceneMode.SCENE3D,
-      imageryProvider: imageryProvider,
+      // 使用 Cesium Ion 卫星影像（需要令牌）
+      baseLayer: CESIUM_ION_TOKEN
+        ? ImageryLayer.fromWorldImagery({ style: IonWorldImageryStyle.AERIAL })
+        : undefined,
+      terrain: terrainOption,
     });
 
     (viewer.cesiumWidget.creditContainer as HTMLElement).style.display = 'none';
@@ -227,6 +256,16 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     viewer.scene.primitives.add(orbits);
     orbitsRef.current = orbits;
 
+    // 添加行政区划标注叠加层（默认隐藏）
+    const labelsLayer = viewer.imageryLayers.addImageryProvider(
+      new OpenStreetMapImageryProvider({
+        url: 'https://a.tile.openstreetmap.org/',
+      })
+    );
+    labelsLayer.alpha = 0.5;  // 半透明叠加
+    labelsLayer.show = false; // 默认隐藏
+    labelsLayerRef.current = labelsLayer;
+
     // 点击事件
     viewer.screenSpaceEventHandler.setInputAction(
       (event: { position: { x: number; y: number } }) => {
@@ -249,6 +288,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       viewerRef.current = null;
       pointsRef.current = null;
       orbitsRef.current = null;
+      labelsLayerRef.current = null;
       satelliteRecordsRef.current.clear();
     };
   }, [is2D]);
@@ -264,6 +304,19 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     if (!viewerRef.current) return;
     viewerRef.current.scene.globe.enableLighting = showLighting;
   }, [showLighting]);
+
+  // 切换地形显示
+  useEffect(() => {
+    if (!viewerRef.current) return;
+    // 控制地形夸张度：0 表示平面，1 表示正常高度
+    viewerRef.current.scene.verticalExaggeration = showTerrain ? 1.0 : 0.0;
+  }, [showTerrain]);
+
+  // 切换行政区划标注
+  useEffect(() => {
+    if (!labelsLayerRef.current) return;
+    labelsLayerRef.current.show = showLabels;
+  }, [showLabels]);
 
   // 初始化卫星并启动动画循环
   useEffect(() => {
@@ -492,6 +545,23 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
             onChange={(e) => setShowLighting(e.target.checked)}
           />
           昼夜光照
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showTerrain}
+            onChange={(e) => setShowTerrain(e.target.checked)}
+            disabled={!terrainLoaded}
+          />
+          3D地形
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showLabels}
+            onChange={(e) => setShowLabels(e.target.checked)}
+          />
+          行政区划
         </label>
       </div>
     </div>
