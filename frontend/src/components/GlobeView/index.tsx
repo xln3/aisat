@@ -15,7 +15,9 @@ const {
   SceneMode,
   defined,
   ScreenSpaceEventType,
-  OpenStreetMapImageryProvider,
+  ArcGisMapServerImageryProvider,
+  JulianDate,
+  ClockStep,
   Material,
 } = Cesium;
 
@@ -56,6 +58,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   const selectedOrbitRef = useRef<Cesium.Polyline | null>(null);
 
   const [showOrbits, setShowOrbits] = useState(true);
+  const [showLighting, setShowLighting] = useState(true);
 
   const {
     satellites,
@@ -178,8 +181,8 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   useEffect(() => {
     if (!containerRef.current || viewerRef.current) return;
 
-    const osmProvider = new OpenStreetMapImageryProvider({
-      url: 'https://tile.openstreetmap.org/',
+    const imageryProvider = new ArcGisMapServerImageryProvider({
+      url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
     });
 
     const viewer = new Viewer(containerRef.current, {
@@ -195,10 +198,24 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       navigationHelpButton: false,
       scene3DOnly: !is2D,
       sceneMode: is2D ? SceneMode.SCENE2D : SceneMode.SCENE3D,
-      imageryProvider: osmProvider,
+      imageryProvider: imageryProvider,
     });
 
     (viewer.cesiumWidget.creditContainer as HTMLElement).style.display = 'none';
+
+    // 启用太阳光照 - 显示昼夜区域
+    viewer.scene.globe.enableLighting = true;
+    viewer.scene.sun.show = true;
+
+    // 大气层效果
+    viewer.scene.skyAtmosphere.show = true;
+    viewer.scene.globe.showGroundAtmosphere = true;
+
+    // 设置时钟为实时模式 - 让地球姿态与真实时间同步
+    viewer.clock.currentTime = JulianDate.now();
+    viewer.clock.shouldAnimate = true;
+    viewer.clock.multiplier = 1.0;
+    viewer.clock.clockStep = ClockStep.SYSTEM_CLOCK;
 
     // 创建点集合
     const points = new PointPrimitiveCollection();
@@ -241,6 +258,12 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     if (!viewerRef.current) return;
     viewerRef.current.scene.mode = is2D ? SceneMode.SCENE2D : SceneMode.SCENE3D;
   }, [is2D]);
+
+  // 切换光照效果
+  useEffect(() => {
+    if (!viewerRef.current) return;
+    viewerRef.current.scene.globe.enableLighting = showLighting;
+  }, [showLighting]);
 
   // 初始化卫星并启动动画循环
   useEffect(() => {
@@ -461,6 +484,14 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
             onChange={(e) => setShowOrbits(e.target.checked)}
           />
           显示轨道
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showLighting}
+            onChange={(e) => setShowLighting(e.target.checked)}
+          />
+          昼夜光照
         </label>
       </div>
     </div>
