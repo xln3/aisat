@@ -17,8 +17,10 @@
     "lodash": "^4.17.21",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
     "react-router-dom": "^7.1.1",
     "reconnecting-websocket": "^4.4.0",
+    "remark-gfm": "^4.0.0",
     "resium": "^1.18.2",
     "satellite.js": "^6.0.2",
     "zustand": "^5.0.2"

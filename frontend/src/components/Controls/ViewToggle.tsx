@@ -1,14 +1,27 @@
 /**
  * 视图切换组件
  */
-import { Radio, Select, Switch, Space } from 'antd';
+import { Radio, Select, Switch, Space, Divider, Slider } from 'antd';
 import { GlobalOutlined, BorderOutlined } from '@ant-design/icons';
 import { useSatelliteStore } from '../../stores/satelliteStore';
+import { useSpaceEnvironmentStore } from '../../stores/spaceEnvironmentStore';
 import type { ViewDimension, DisplayMode } from '../../types/satellite';
 import './Controls.css';
 
 export const ViewToggle: React.FC = () => {
   const { viewMode, setViewMode, filters, setFilters, constellations } = useSatelliteStore();
+  const {
+    showInnerBelt,
+    showOuterBelt,
+    beltOpacity,
+    showSolarWind,
+    showCosmicRays,
+    setShowInnerBelt,
+    setShowOuterBelt,
+    setBeltOpacity,
+    setShowSolarWind,
+    setShowCosmicRays,
+  } = useSpaceEnvironmentStore();
 
   const handleDimensionChange = (dimension: ViewDimension) => {
     setViewMode({ dimension });
@@ -90,6 +103,72 @@ export const ViewToggle: React.FC = () => {
             size="small"
           />
         </Space>
+      </div>
+
+      <Divider style={{ margin: '12px 0', borderColor: 'rgba(255,255,255,0.2)' }} />
+
+      {/* 空间环境 */}
+      <div className="toggle-section">
+        <span className="toggle-label section-header">空间环境</span>
+      </div>
+
+      {/* 范艾伦辐射带 */}
+      <div className="toggle-section">
+        <span className="toggle-label sub-label">辐射带</span>
+        <div className="toggle-row">
+          <Space>
+            <Switch
+              checked={showInnerBelt}
+              onChange={setShowInnerBelt}
+              size="small"
+            />
+            <span className="toggle-text">内带</span>
+          </Space>
+          <Space>
+            <Switch
+              checked={showOuterBelt}
+              onChange={setShowOuterBelt}
+              size="small"
+            />
+            <span className="toggle-text">外带</span>
+          </Space>
+        </div>
+        {(showInnerBelt || showOuterBelt) && (
+          <div className="slider-row">
+            <span className="toggle-text">透明度</span>
+            <Slider
+              min={0.1}
+              max={0.6}
+              step={0.05}
+              value={beltOpacity}
+              onChange={setBeltOpacity}
+              style={{ flex: 1, marginLeft: 8 }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* 太阳活动 */}
+      <div className="toggle-section">
+        <span className="toggle-label sub-label">太阳活动</span>
+        <div className="toggle-row">
+          <Space>
+            <Switch
+              checked={showSolarWind}
+              onChange={setShowSolarWind}
+              size="small"
+            />
+            <span className="toggle-text">太阳风</span>
+          </Space>
+          <Space>
+            <Switch
+              checked={showCosmicRays}
+              onChange={setShowCosmicRays}
+              size="small"
+            />
+            <span className="toggle-text">宇宙射线</span>
+          </Space>
+        </div>
       </div>
     </div>
   );

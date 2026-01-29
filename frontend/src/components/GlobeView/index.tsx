@@ -29,6 +29,11 @@ import { useTimeControlStore } from '../../stores/timeControlStore';
 import type { Satellite } from '../../types/satellite';
 import './GlobeView.css';
 
+// 空间环境可视化组件
+import { RadiationBelts } from './RadiationBelts';
+import { SolarWind } from './SolarWind';
+import { CosmicRays } from './CosmicRays';
+
 // Cesium Ion 令牌 - 用于访问 World Terrain 等资源
 // 在 frontend/.env 文件中设置 VITE_CESIUM_ION_TOKEN
 // 免费获取: https://cesium.com/ion/tokens
@@ -552,6 +557,10 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   return (
     <div className="globe-wrapper">
       <div ref={containerRef} className="globe-container" />
+      {/* 空间环境可视化组件 */}
+      <RadiationBelts viewer={viewerRef.current} />
+      <SolarWind viewer={viewerRef.current} />
+      <CosmicRays viewer={viewerRef.current} />
       <div className="globe-controls">
         <label>
           <input

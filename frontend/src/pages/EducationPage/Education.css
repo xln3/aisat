@@ -1,0 +1,481 @@
+/* 科普页面样式 */
+
+.education-layout {
+  background: #0a1628;
+}
+
+.education-content {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: calc(100vh - 64px);
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+/* 头部区域 */
+.education-header {
+  text-align: center;
+  margin-bottom: 32px;
+  padding: 32px 0;
+}
+
+.education-header h2 {
+  color: #00d4ff;
+  margin-bottom: 8px;
+}
+
+.education-intro {
+  color: #8892b0;
+  font-size: 16px;
+  margin-bottom: 24px;
+}
+
+.education-search {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.education-search .ant-input {
+  background: #141b2d;
+  border-color: #2d3a52;
+  color: #e6f0ff;
+}
+
+.education-search .ant-input-search-button {
+  background: #00d4ff;
+  border-color: #00d4ff;
+}
+
+/* 分类卡片 */
+.category-card {
+  background: #141b2d;
+  border-color: #2d3a52;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.category-card:hover {
+  border-color: #00d4ff;
+  transform: translateY(-4px);
+}
+
+.category-icon {
+  font-size: 32px;
+  color: #00d4ff;
+  margin-bottom: 12px;
+}
+
+.category-title {
+  color: #e6f0ff !important;
+  margin-bottom: 8px !important;
+}
+
+.category-desc {
+  color: #8892b0 !important;
+  font-size: 13px;
+}
+
+.category-meta {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+/* 文章卡片 */
+.article-card {
+  background: #141b2d;
+  border-color: #2d3a52;
+  transition: all 0.3s;
+}
+
+.article-card:hover {
+  border-color: #00d4ff;
+  transform: translateY(-4px);
+}
+
+.article-cover {
+  height: 160px;
+  background-size: cover;
+  background-position: center;
+  background-color: #1f2940;
+}
+
+.article-title {
+  color: #e6f0ff !important;
+  margin: 8px 0 !important;
+}
+
+.article-summary {
+  color: #8892b0 !important;
+  font-size: 13px;
+}
+
+.article-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+/* 搜索结果 */
+.search-results-section {
+  margin-bottom: 32px;
+}
+
+.search-results-section h4 {
+  color: #e6f0ff;
+  margin-bottom: 16px;
+}
+
+/* 链接样式 */
+.view-all-link {
+  color: #00d4ff;
+  font-size: 14px;
+}
+
+.view-all-link:hover {
+  color: #4de4ff;
+}
+
+/* 文章详情页 */
+.article-page {
+  max-width: 900px;
+}
+
+.article-breadcrumb {
+  margin-bottom: 16px;
+}
+
+.article-breadcrumb .ant-breadcrumb-link,
+.article-breadcrumb .ant-breadcrumb-separator {
+  color: #8892b0;
+}
+
+.article-breadcrumb a {
+  color: #00d4ff;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #8892b0;
+  margin-bottom: 24px;
+}
+
+.back-link:hover {
+  color: #00d4ff;
+}
+
+.article-content-card {
+  background: #141b2d;
+  border-color: #2d3a52;
+}
+
+.article-cover-large {
+  height: 300px;
+  background-size: cover;
+  background-position: center;
+  margin: -24px -24px 24px;
+  border-radius: 8px 8px 0 0;
+}
+
+.article-header {
+  margin-bottom: 24px;
+}
+
+.article-header h2 {
+  color: #e6f0ff;
+  margin: 16px 0;
+}
+
+.article-meta-info {
+  display: flex;
+  gap: 24px;
+  color: #8892b0;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.article-meta-info span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.article-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.article-summary-large {
+  background: #1f2940;
+  padding: 16px;
+  border-radius: 8px;
+  color: #8892b0;
+  font-style: italic;
+  margin-top: 16px;
+}
+
+/* Markdown 内容样式 */
+.article-body {
+  color: #e6f0ff;
+  line-height: 1.8;
+}
+
+.article-body h1,
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  color: #00d4ff;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+.article-body p {
+  margin-bottom: 16px;
+}
+
+.article-body a {
+  color: #00d4ff;
+}
+
+.article-body a:hover {
+  color: #4de4ff;
+}
+
+.article-body code {
+  background: #1f2940;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Fira Code', monospace;
+}
+
+.article-body pre {
+  background: #1f2940;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.article-body pre code {
+  background: none;
+  padding: 0;
+}
+
+.article-body ul,
+.article-body ol {
+  margin-bottom: 16px;
+  padding-left: 24px;
+}
+
+.article-body li {
+  margin-bottom: 8px;
+}
+
+.article-body blockquote {
+  border-left: 4px solid #00d4ff;
+  margin: 16px 0;
+  padding-left: 16px;
+  color: #8892b0;
+}
+
+.article-body img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.article-body th,
+.article-body td {
+  border: 1px solid #2d3a52;
+  padding: 8px 12px;
+}
+
+.article-body th {
+  background: #1f2940;
+}
+
+/* 参考资料区域 */
+.article-references h4 {
+  color: #00d4ff;
+  margin-bottom: 16px;
+}
+
+.reference-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* 分类页面 */
+.category-header {
+  margin-bottom: 32px;
+}
+
+.category-header h2 {
+  color: #00d4ff;
+}
+
+.category-description {
+  color: #8892b0;
+  font-size: 16px;
+}
+
+.subcategories-section {
+  margin-bottom: 32px;
+}
+
+.subcategories-section h4,
+.articles-section h4 {
+  color: #e6f0ff;
+  margin-bottom: 16px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+/* 参考资料页面 */
+.references-header {
+  margin-bottom: 32px;
+}
+
+.references-header h2 {
+  color: #00d4ff;
+}
+
+.references-intro {
+  color: #8892b0;
+  font-size: 16px;
+}
+
+.references-filter {
+  margin-top: 16px;
+  color: #8892b0;
+}
+
+.reference-card {
+  background: #141b2d;
+  border-color: #2d3a52;
+}
+
+.reference-card:hover {
+  border-color: #00d4ff;
+}
+
+.reference-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.reference-year {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.reference-title {
+  color: #e6f0ff !important;
+  margin-bottom: 8px !important;
+}
+
+.reference-title a {
+  color: #00d4ff;
+}
+
+.reference-authors {
+  color: #8892b0 !important;
+  font-size: 13px;
+  margin-bottom: 8px !important;
+}
+
+.reference-desc {
+  color: #64748b !important;
+  font-size: 13px;
+}
+
+.reference-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.reference-meta a {
+  color: #00d4ff;
+}
+
+/* Ant Design 组件覆盖 */
+.education-content .ant-tabs-nav::before {
+  border-color: #2d3a52;
+}
+
+.education-content .ant-tabs-tab {
+  color: #8892b0;
+}
+
+.education-content .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #00d4ff !important;
+}
+
+.education-content .ant-tabs-ink-bar {
+  background: #00d4ff;
+}
+
+.education-content .ant-empty-description {
+  color: #8892b0;
+}
+
+.education-content .ant-pagination-item {
+  background: #141b2d;
+  border-color: #2d3a52;
+}
+
+.education-content .ant-pagination-item a {
+  color: #e6f0ff;
+}
+
+.education-content .ant-pagination-item-active {
+  border-color: #00d4ff;
+}
+
+.education-content .ant-pagination-prev button,
+.education-content .ant-pagination-next button {
+  color: #e6f0ff;
+}
+
+.education-content .ant-select-selector {
+  background: #141b2d !important;
+  border-color: #2d3a52 !important;
+  color: #e6f0ff !important;
+}
+
+.education-content .ant-divider {
+  border-color: #2d3a52;
+}

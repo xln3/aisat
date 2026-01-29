@@ -185,3 +185,32 @@ export async function getSource(id: string): Promise<Source> {
 export async function getStats(): Promise<Stats> {
   return fetchJson(`${API_BASE}/sources/stats/summary`);
 }
+
+// ============= 管理 API =============
+
+export interface SchedulerJob {
+  id: string;
+  name: string;
+  next_run: string | null;
+  trigger: string;
+}
+
+export interface SchedulerStatus {
+  status: string;
+  running: boolean;
+  started_at?: string;
+  jobs: SchedulerJob[];
+  error?: string;
+}
+
+export async function getSchedulerStatus(): Promise<SchedulerStatus> {
+  return fetchJson(`${API_BASE}/admin/scheduler-status`);
+}
+
+export async function triggerCollection(
+  source: 'all' | 'tle' | 'gemini' | 'api' = 'all'
+): Promise<{ status: string; message: string; timestamp?: string }> {
+  return fetchJson(`${API_BASE}/admin/trigger-collection?source=${source}`, {
+    method: 'POST',
+  });
+}

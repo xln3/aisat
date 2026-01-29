@@ -3,7 +3,7 @@ import aiohttp
 from typing import List, Dict, Optional
 from datetime import datetime
 
-from ...app.config import get_settings
+from app.config import get_settings
 
 settings = get_settings()
 

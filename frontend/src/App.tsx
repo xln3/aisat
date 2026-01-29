@@ -15,6 +15,11 @@ import DataPage from './pages/DataPage';
 import SatelliteDetailPage from './pages/SatelliteDetailPage';
 import AboutPage from './pages/AboutPage';
 import NewsPage from './pages/NewsPage';
+import EducationPage from './pages/EducationPage';
+import ArticlePage from './pages/EducationPage/ArticlePage';
+import CategoryPage from './pages/EducationPage/CategoryPage';
+import ReferencesPage from './pages/EducationPage/ReferencesPage';
+import AdminPage from './pages/AdminPage';
 import './App.css';
 
 const { Sider, Content } = Layout;
@@ -179,8 +184,13 @@ function App() {
         <Route path="/data" element={<DataPage />} />
         <Route path="/data/:id" element={<SatelliteDetailPage />} />
         <Route path="/news" element={<NewsPage />} />
+        <Route path="/education" element={<EducationPage />} />
+        <Route path="/education/article/:slug" element={<ArticlePage />} />
+        <Route path="/education/category/:slug" element={<CategoryPage />} />
+        <Route path="/education/references" element={<ReferencesPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/sources" element={<SourcesPage />} />
+        <Route path="/admin" element={<AdminPage />} />
       </Routes>
     </Layout>
   );

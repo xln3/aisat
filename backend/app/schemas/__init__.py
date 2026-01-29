@@ -8,6 +8,13 @@ from .event import (
     SourceResponse, EventBase, EventCreate, EventResponse, EventListResponse,
     ReviewAction, ReviewResponse, CollectionJobResponse, StatsResponse,
 )
+from .education import (
+    TagBase, TagCreate, TagResponse,
+    CategoryBase, CategoryCreate, CategoryUpdate, CategoryResponse, CategoryWithChildren,
+    ReferenceBase, ReferenceCreate, ReferenceUpdate, ReferenceResponse,
+    ArticleBase, ArticleCreate, ArticleUpdate, ArticleBrief, ArticleResponse,
+    ArticleListResponse, SearchResult,
+)
 
 __all__ = [
     "SatelliteBase", "SatelliteCreate", "SatelliteUpdate", "SatelliteResponse",
@@ -15,4 +22,10 @@ __all__ = [
     "ConstellationResponse",
     "SourceResponse", "EventBase", "EventCreate", "EventResponse", "EventListResponse",
     "ReviewAction", "ReviewResponse", "CollectionJobResponse", "StatsResponse",
+    # Education
+    "TagBase", "TagCreate", "TagResponse",
+    "CategoryBase", "CategoryCreate", "CategoryUpdate", "CategoryResponse", "CategoryWithChildren",
+    "ReferenceBase", "ReferenceCreate", "ReferenceUpdate", "ReferenceResponse",
+    "ArticleBase", "ArticleCreate", "ArticleUpdate", "ArticleBrief", "ArticleResponse",
+    "ArticleListResponse", "SearchResult",
 ]

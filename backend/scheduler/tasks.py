@@ -5,12 +5,12 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.cron import CronTrigger
 
-from ..app.database import AsyncSessionLocal
-from ..app.services.tle_fetcher import tle_fetcher
-from ..agents.channels.gemini_search import GeminiSearchChannel
-from ..agents.channels.satellite_apis import SatelliteAPIChannel
-from ..agents.pipeline import DataPipeline
-from ..app.config import get_settings
+from app.database import AsyncSessionLocal
+from app.services.tle_fetcher import tle_fetcher
+from agents.channels.gemini_search import GeminiSearchChannel
+from agents.channels.satellite_apis import SatelliteAPIChannel
+from agents.pipeline import DataPipeline
+from app.config import get_settings
 
 settings = get_settings()
 

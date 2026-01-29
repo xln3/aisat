@@ -9,6 +9,8 @@ import {
   DatabaseOutlined,
   ReadOutlined,
   InfoCircleOutlined,
+  BookOutlined,
+  SettingOutlined,
 } from '@ant-design/icons';
 import './Header.css';
 
@@ -19,6 +21,8 @@ const menuItems = [
   { key: '/demo', label: '演示', icon: <PlayCircleOutlined /> },
   { key: '/data', label: '数据', icon: <DatabaseOutlined /> },
   { key: '/news', label: '动态', icon: <ReadOutlined /> },
+  { key: '/education', label: '科普', icon: <BookOutlined /> },
+  { key: '/admin', label: '管理', icon: <SettingOutlined /> },
   { key: '/about', label: '关于', icon: <InfoCircleOutlined /> },
 ];
 
