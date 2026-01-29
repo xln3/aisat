@@ -1,0 +1,126 @@
+# config/sources.yaml
+# 可信信源配置，用于展示和验证
+
+sources:
+  # 官方轨道数据源
+  orbital_data:
+    - id: celestrak
+      name: CelesTrak
+      type: api
+      url: https://celestrak.org
+      reliability: high
+      description: "美国空间监视网络 (SSN) 官方 TLE 数据来源"
+      update_frequency: "2小时"
+      requires_auth: false
+
+    - id: spacetrack
+      name: Space-Track.org
+      type: api
+      url: https://www.space-track.org
+      reliability: official
+      description: "美国空间司令部官方数据源，需注册"
+      update_frequency: "1小时"
+      requires_auth: true
+
+    - id: n2yo
+      name: N2YO
+      type: api
+      url: https://www.n2yo.com
+      reliability: high
+      description: "实时卫星跟踪服务，提供位置和过境预测"
+      update_frequency: "实时"
+      requires_auth: true
+
+  # 卫星元数据源
+  metadata:
+    - id: satnogs
+      name: SatNOGS DB
+      type: api
+      url: https://db.satnogs.org
+      reliability: community
+      description: "开源社区维护的卫星数据库，包含详细技术参数"
+      update_frequency: "持续"
+      requires_auth: false
+
+  # 新闻和动态来源
+  news:
+    - id: spaceflight_news_api
+      name: Spaceflight News API
+      type: api
+      url: https://api.spaceflightnewsapi.net
+      reliability: aggregator
+      description: "聚合多个权威航天新闻网站"
+      update_frequency: "实时"
+      requires_auth: false
+
+    - id: spacenews
+      name: SpaceNews
+      type: website
+      url: https://spacenews.com
+      reliability: high
+      description: "专业航天产业新闻媒体"
+      update_frequency: "每日"
+
+    - id: nasaspaceflight
+      name: NASASpaceflight
+      type: website
+      url: https://www.nasaspaceflight.com
+      reliability: high
+      description: "航天爱好者社区，报道详细"
+
+    - id: arxiv
+      name: arXiv
+      type: academic
+      url: https://arxiv.org
+      reliability: academic
+      description: "学术预印本，包含卫星技术论文"
+
+  # AI 搜索（聚合）
+  search:
+    - id: gemini_search
+      name: Gemini + Google Search
+      type: ai_search
+      reliability: aggregator
+      description: "使用 AI 搜索聚合多个网络来源，每条结果附带原始链接"
+
+# 可信度等级说明
+reliability_levels:
+  official: "政府/官方机构数据"
+  high: "权威行业媒体/组织"
+  academic: "学术论文/研究机构"
+  community: "社区维护，可信但需验证"
+  aggregator: "聚合来源，可信度取决于原始来源"
+
+# 特种卫星关键词
+special_satellite_keywords:
+  ai_computing:
+    - "AI"
+    - "artificial intelligence"
+    - "machine learning"
+    - "neural network"
+    - "deep learning"
+    - "inference"
+    - "on-board processing"
+
+  high_compute:
+    - "high-performance computing"
+    - "edge computing"
+    - "GPU"
+    - "TPU"
+    - "FPGA"
+    - "compute payload"
+
+  ai_soc:
+    - "AI SoC"
+    - "embedded AI"
+    - "AI chip"
+    - "neural processor"
+    - "AI accelerator"
+
+  airan:
+    - "AIRAN"
+    - "AI-RAN"
+    - "intelligent radio"
+    - "cognitive radio"
+    - "software-defined radio"
+    - "smart antenna"

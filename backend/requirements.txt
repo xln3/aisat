@@ -1,0 +1,39 @@
+# Web 框架
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+websockets==14.1
+
+# 数据库
+asyncpg==0.30.0
+sqlalchemy[asyncio]==2.0.36
+alembic==1.14.0
+
+# 轨道计算
+skyfield==1.49
+sgp4==2.23
+numpy==2.2.1
+
+# HTTP 客户端
+aiohttp==3.11.11
+httpx==0.28.1
+
+# LLM / AI
+openai==1.59.5
+langchain==0.3.14
+langchain-openai==0.3.0
+
+# 浏览器自动化 (采集) - 可选，需要单独安装浏览器
+# playwright==1.49.1
+
+# 定时任务
+apscheduler==3.11.0
+
+# 数据处理
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+pyyaml==6.0.2
+
+# 工具
+python-dateutil==2.9.0.post0
+tenacity==9.0.0

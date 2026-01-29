@@ -1,0 +1,95 @@
+/* 信源页面样式 */
+.sources-layout {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.sources-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.sources-content.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sources-header {
+  margin-bottom: 24px;
+}
+
+.sources-header h1 {
+  margin: 16px 0 8px 0;
+  font-size: 28px;
+}
+
+.sources-header .subtitle {
+  color: #666;
+  font-size: 16px;
+  margin: 0;
+}
+
+.stats-card {
+  margin-bottom: 24px;
+}
+
+.source-card {
+  height: 100%;
+}
+
+.source-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.source-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.source-description {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.source-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.source-frequency {
+  color: #999;
+}
+
+.source-link {
+  color: #1890ff;
+}
+
+.legend-card {
+  margin-top: 24px;
+}
+
+.reliability-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-item span {
+  color: #666;
+  font-size: 14px;
+}

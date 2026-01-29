@@ -1,0 +1,75 @@
+/* 主应用样式 */
+.app-layout {
+  min-height: 100vh;
+}
+
+.main-layout {
+  height: 100vh;
+}
+
+/* 左侧控制面板 */
+.control-sider {
+  border-right: 1px solid #f0f0f0;
+  overflow-y: auto;
+}
+
+.control-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.control-card {
+  margin-bottom: 0;
+}
+
+.control-card .ant-card-head {
+  padding: 8px 12px;
+  min-height: auto;
+}
+
+.control-card .ant-card-head-title {
+  font-size: 13px;
+}
+
+.control-card .ant-card-body {
+  padding: 12px;
+}
+
+/* 中间地图区域 */
+.map-content {
+  position: relative;
+}
+
+/* 右侧详情面板 */
+.detail-sider {
+  border-left: 1px solid #f0f0f0;
+  overflow: hidden;
+}
+
+.detail-sider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 响应式调整 */
+@media (max-width: 1200px) {
+  .control-sider {
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+  }
+
+  .detail-sider {
+    width: 350px !important;
+    min-width: 350px !important;
+    max-width: 350px !important;
+  }
+}
+
+@media (max-width: 992px) {
+  .detail-sider {
+    display: none;
+  }
+}

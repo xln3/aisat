@@ -1,0 +1,140 @@
+/**
+ * 特种卫星追踪系统 - 主应用
+ */
+import { useEffect, Suspense, lazy } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { Layout, Card, Spin, Alert } from 'antd';
+import { useSatelliteStore } from './stores/satelliteStore';
+import { SearchPanel, ViewToggle } from './components/Controls';
+import SatellitePanel from './components/SatellitePanel';
+import SourcesPage from './pages/SourcesPage';
+import './App.css';
+
+const { Sider, Content } = Layout;
+
+// 懒加载 Cesium 组件（避免阻塞初始渲染）
+const GlobeView = lazy(() => import('./components/GlobeView'));
+const MapView = lazy(() => import('./components/MapView'));
+
+function LoadingFallback() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', flexDirection: 'column', gap: 16 }}>
+      <Spin size="large" />
+      <span style={{ color: '#666' }}>加载地球视图...</span>
+    </div>
+  );
+}
+
+function DataLoadingOverlay({ loading, stats }: { loading: boolean; stats: { total_satellites: number } | null }) {
+  if (!loading && stats && stats.total_satellites > 0) return null;
+
+  const message = loading
+    ? '正在加载卫星数据...'
+    : stats?.total_satellites === 0
+    ? '暂无卫星数据'
+    : '初始化中...';
+
+  return (
+    <div style={{
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: 'rgba(0, 0, 0, 0.5)',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 1000,
+      flexDirection: 'column',
+      gap: 16,
+    }}>
+      <Spin size="large" spinning={loading}>
+        <div style={{ padding: 50 }}>
+          <span style={{ color: '#fff', fontSize: 16 }}>{message}</span>
+        </div>
+      </Spin>
+      {stats && !loading && (
+        <span style={{ color: '#aaa', fontSize: 14 }}>
+          已加载 {stats.total_satellites.toLocaleString()} 颗卫星
+        </span>
+      )}
+    </div>
+  );
+}
+
+function MainView() {
+  const {
+    viewMode,
+    loading,
+    stats,
+    loadSatellites,
+    loadConstellations,
+    loadStats,
+    error,
+  } = useSatelliteStore();
+
+  // 初始化数据
+  useEffect(() => {
+    // 加载所有卫星（含 TLE 数据），前端用 satellite.js 计算位置
+    loadSatellites({ page_size: 15000 });
+    loadConstellations();
+    loadStats();
+  }, []);
+
+  return (
+    <Layout className="main-layout">
+      {/* 左侧控制面板 */}
+      <Sider width={320} theme="light" className="control-sider">
+        <div className="control-content">
+          <Card title="搜索" size="small" className="control-card">
+            <SearchPanel />
+          </Card>
+
+          <Card title="视图控制" size="small" className="control-card">
+            <ViewToggle />
+          </Card>
+
+          {stats && (
+            <Card size="small" className="control-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: 12 }}>
+                <span>卫星总数: {stats.total_satellites.toLocaleString()}</span>
+                <span>特种卫星: {stats.special_satellites}</span>
+              </div>
+            </Card>
+          )}
+
+          {error && (
+            <Alert message="加载错误" description={error} type="error" showIcon />
+          )}
+        </div>
+      </Sider>
+
+      {/* 中间地图区域 */}
+      <Content className="map-content" style={{ position: 'relative' }}>
+        <Suspense fallback={<LoadingFallback />}>
+          {viewMode.dimension === '3d' ? <GlobeView /> : <MapView />}
+        </Suspense>
+        <DataLoadingOverlay loading={loading} stats={stats} />
+      </Content>
+
+      {/* 右侧详情面板 */}
+      <Sider width={400} theme="light" className="detail-sider">
+        <SatellitePanel />
+      </Sider>
+    </Layout>
+  );
+}
+
+function App() {
+  return (
+    <Layout className="app-layout">
+      <Routes>
+        <Route path="/" element={<MainView />} />
+        <Route path="/sources" element={<SourcesPage />} />
+      </Routes>
+    </Layout>
+  );
+}
+
+export default App;
