@@ -78,9 +78,9 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
 
     switch (sat.constellation) {
       case 'starlink':
-        return Color.CYAN.withAlpha(0.7);
+        return Color.CYAN;
       case 'oneweb':
-        return Color.LIME.withAlpha(0.7);
+        return Color.LIME;
       case 'gps':
         return Color.GOLD;
       case 'glonass':
@@ -90,9 +90,9 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       case 'beidou':
         return Color.CRIMSON;
       case 'iridium':
-        return Color.AQUA.withAlpha(0.8);
+        return Color.AQUA;
       default:
-        return Color.WHITE.withAlpha(0.5);
+        return Color.WHITE;
     }
   }, []);
 
@@ -293,8 +293,6 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
           position: Cartesian3.fromDegrees(pos.longitude, pos.latitude, pos.altitude),
           pixelSize: getPixelSize(sat),
           color: color,
-          outlineColor: Color.BLACK,
-          outlineWidth: 1,
           show,
           id: { norad_id: sat.norad_id, name: sat.name },
         });
@@ -307,9 +305,9 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
           if (orbitPositions.length > 10) {
             const orbit = orbits.add({
               positions: orbitPositions,
-              width: 1.5,
+              width: 0.8,
               material: Material.fromType('Color', {
-                color: color.withAlpha(0.6),
+                color: color.withAlpha(0.5),
               }),
               show,
             });
@@ -429,7 +427,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     if (orbitPositions.length > 10) {
       const highlightOrbit = orbits.add({
         positions: orbitPositions,
-        width: 3,
+        width: 1.5,
         material: Material.fromType('Color', {
           color: Color.YELLOW,
         }),
