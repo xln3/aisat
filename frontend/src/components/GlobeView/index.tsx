@@ -155,13 +155,15 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     return { longitude, latitude, altitude };
   }, []);
 
-  // 计算轨道路径点
+  // 计算轨道路径点（以当前时刻为中心，前后各半个周期）
   const calculateOrbitPath = useCallback((satrec: satellite.SatRec, periodMinutes: number, points: number = 120): Cesium.Cartesian3[] => {
     const positions: Cesium.Cartesian3[] = [];
     const now = new Date();
     const intervalMs = (periodMinutes * 60 * 1000) / points;
+    const halfPoints = Math.floor(points / 2);
 
-    for (let i = 0; i <= points; i++) {
+    // 从 -半周期 到 +半周期（以当前时刻为中心）
+    for (let i = -halfPoints; i <= halfPoints; i++) {
       const time = new Date(now.getTime() + i * intervalMs);
       const pos = calculatePosition(satrec, time);
       if (pos) {
@@ -256,19 +258,32 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
 
     let validCount = 0;
     let orbitCount = 0;
+    let noTleCount = 0;
+    let parseFailCount = 0;
+    let calcFailCount = 0;
 
     // 初始化所有卫星
     satellites.forEach((sat) => {
-      if (!sat.tle_line1 || !sat.tle_line2) return;
+      if (!sat.tle_line1 || !sat.tle_line2) {
+        noTleCount++;
+        return;
+      }
 
       try {
         const satrec = satellite.twoline2satrec(sat.tle_line1, sat.tle_line2);
+        if (satrec.error !== 0) {
+          parseFailCount++;
+          return;
+        }
         const periodMinutes = getOrbitalPeriod(sat.tle_line2);
 
         // 计算初始位置
         const now = new Date();
         const pos = calculatePosition(satrec, now);
-        if (!pos) return;
+        if (!pos) {
+          calcFailCount++;
+          return;
+        }
 
         const show = shouldShow(sat);
         const color = getColor(sat);
@@ -306,15 +321,23 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
         records.set(sat.norad_id, record);
         validCount++;
       } catch (e) {
-        // 忽略解析失败的卫星
+        parseFailCount++;
       }
     });
 
-    console.log(`Initialized ${validCount} satellites, ${orbitCount} orbits`);
+    console.log(`卫星加载统计:
+  总数: ${satellites.length}
+  有效显示: ${validCount}
+  无TLE数据: ${noTleCount}
+  解析失败: ${parseFailCount}
+  计算失败: ${calcFailCount}
+  绘制轨道: ${orbitCount}`);
 
-    // 动画循环 - 每 500ms 更新位置
+    // 动画循环 - 每 500ms 更新卫星位置，每 30s 更新轨道
     let lastUpdate = 0;
+    let lastOrbitUpdate = 0;
     const UPDATE_INTERVAL = 500;
+    const ORBIT_UPDATE_INTERVAL = 30000;
 
     const animate = (timestamp: number) => {
       if (timestamp - lastUpdate >= UPDATE_INTERVAL) {
@@ -333,6 +356,23 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
             }
           } catch (e) {
             // 忽略
+          }
+        });
+      }
+
+      // 定期更新轨道位置（只更新可见的轨道）
+      if (timestamp - lastOrbitUpdate >= ORBIT_UPDATE_INTERVAL) {
+        lastOrbitUpdate = timestamp;
+        records.forEach((record) => {
+          if (record.orbit && record.orbit.show) {
+            try {
+              const newPositions = calculateOrbitPath(record.satrec, record.periodMinutes, 120);
+              if (newPositions.length > 10) {
+                record.orbit.positions = newPositions;
+              }
+            } catch (e) {
+              // 忽略
+            }
           }
         });
       }
