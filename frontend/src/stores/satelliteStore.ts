@@ -33,6 +33,10 @@ interface SatelliteState {
   searchQuery: string;
   searchResults: Satellite[];
 
+  // UI 状态
+  leftSiderCollapsed: boolean;
+  rightSiderCollapsed: boolean;
+
   // 加载状态
   loading: boolean;
   error: string | null;
@@ -53,6 +57,9 @@ interface SatelliteState {
   setViewMode: (mode: Partial<ViewMode>) => void;
   setFilters: (filters: Partial<Filters>) => void;
   search: (query: string) => void;
+
+  toggleLeftSider: () => void;
+  toggleRightSider: () => void;
 
   clearError: () => void;
 }
@@ -83,6 +90,9 @@ export const useSatelliteStore = create<SatelliteState>((set, get) => ({
 
   searchQuery: '',
   searchResults: [],
+
+  leftSiderCollapsed: false,
+  rightSiderCollapsed: false,
 
   loading: false,
   error: null,
@@ -234,6 +244,10 @@ export const useSatelliteStore = create<SatelliteState>((set, get) => ({
 
     set({ searchQuery: query, searchResults: results.slice(0, 20) });
   },
+
+  // UI 控制
+  toggleLeftSider: () => set((state) => ({ leftSiderCollapsed: !state.leftSiderCollapsed })),
+  toggleRightSider: () => set((state) => ({ rightSiderCollapsed: !state.rightSiderCollapsed })),
 
   // 清除错误
   clearError: () => set({ error: null }),

@@ -4,10 +4,17 @@
 import { useEffect, Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Layout, Card, Spin, Alert } from 'antd';
+import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { useSatelliteStore } from './stores/satelliteStore';
 import { SearchPanel, ViewToggle } from './components/Controls';
 import SatellitePanel from './components/SatellitePanel';
+import Header from './components/Header';
 import SourcesPage from './pages/SourcesPage';
+import DemoPage from './pages/DemoPage';
+import DataPage from './pages/DataPage';
+import SatelliteDetailPage from './pages/SatelliteDetailPage';
+import AboutPage from './pages/AboutPage';
+import NewsPage from './pages/NewsPage';
 import './App.css';
 
 const { Sider, Content } = Layout;
@@ -20,7 +27,7 @@ function LoadingFallback() {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', flexDirection: 'column', gap: 16 }}>
       <Spin size="large" />
-      <span style={{ color: '#666' }}>加载地球视图...</span>
+      <span style={{ color: '#8892b0' }}>加载地球视图...</span>
     </div>
   );
 }
@@ -72,6 +79,10 @@ function MainView() {
     loadConstellations,
     loadStats,
     error,
+    leftSiderCollapsed,
+    rightSiderCollapsed,
+    toggleLeftSider,
+    toggleRightSider,
   } = useSatelliteStore();
 
   // 初始化数据
@@ -85,7 +96,15 @@ function MainView() {
   return (
     <Layout className="main-layout">
       {/* 左侧控制面板 */}
-      <Sider width={320} theme="light" className="control-sider">
+      <Sider
+        width={320}
+        collapsedWidth={0}
+        collapsible
+        collapsed={leftSiderCollapsed}
+        trigger={null}
+        theme="dark"
+        className="control-sider"
+      >
         <div className="control-content">
           <Card title="搜索" size="small" className="control-card">
             <SearchPanel />
@@ -97,7 +116,7 @@ function MainView() {
 
           {stats && (
             <Card size="small" className="control-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#666', fontSize: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#8892b0', fontSize: 12 }}>
                 <span>卫星总数: {stats.total_satellites.toLocaleString()}</span>
                 <span>特种卫星: {stats.special_satellites}</span>
               </div>
@@ -112,14 +131,38 @@ function MainView() {
 
       {/* 中间地图区域 */}
       <Content className="map-content" style={{ position: 'relative' }}>
+        {/* 左侧收起/展开按钮 */}
+        <div
+          className="sider-toggle sider-toggle-left"
+          onClick={toggleLeftSider}
+        >
+          {leftSiderCollapsed ? <RightOutlined /> : <LeftOutlined />}
+        </div>
+
         <Suspense fallback={<LoadingFallback />}>
           {viewMode.dimension === '3d' ? <GlobeView /> : <MapView />}
         </Suspense>
         <DataLoadingOverlay loading={loading} stats={stats} />
+
+        {/* 右侧收起/展开按钮 */}
+        <div
+          className="sider-toggle sider-toggle-right"
+          onClick={toggleRightSider}
+        >
+          {rightSiderCollapsed ? <LeftOutlined /> : <RightOutlined />}
+        </div>
       </Content>
 
       {/* 右侧详情面板 */}
-      <Sider width={400} theme="light" className="detail-sider">
+      <Sider
+        width={400}
+        collapsedWidth={0}
+        collapsible
+        collapsed={rightSiderCollapsed}
+        trigger={null}
+        theme="dark"
+        className="detail-sider"
+      >
         <SatellitePanel />
       </Sider>
     </Layout>
@@ -129,8 +172,14 @@ function MainView() {
 function App() {
   return (
     <Layout className="app-layout">
+      <Header />
       <Routes>
         <Route path="/" element={<MainView />} />
+        <Route path="/demo" element={<DemoPage />} />
+        <Route path="/data" element={<DataPage />} />
+        <Route path="/data/:id" element={<SatelliteDetailPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/sources" element={<SourcesPage />} />
       </Routes>
     </Layout>

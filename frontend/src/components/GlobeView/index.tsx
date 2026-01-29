@@ -21,11 +21,11 @@ const {
   Terrain,
   Ion,
   ImageryLayer,
-  IonWorldImageryStyle,
   OpenStreetMapImageryProvider,
 } = Cesium;
 
 import { useSatelliteStore } from '../../stores/satelliteStore';
+import { useTimeControlStore } from '../../stores/timeControlStore';
 import type { Satellite } from '../../types/satellite';
 import './GlobeView.css';
 
@@ -84,6 +84,8 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     selectedSatelliteId,
     selectSatelliteByNorad,
   } = useSatelliteStore();
+
+  const { getCurrentTime } = useTimeControlStore();
 
   // 根据卫星类型获取颜色
   const getColor = useCallback((sat: Satellite): Cesium.Color => {
@@ -156,7 +158,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   const calculatePosition = useCallback((satrec: satellite.SatRec, date: Date) => {
     const positionAndVelocity = satellite.propagate(satrec, date);
 
-    if (typeof positionAndVelocity.position === 'boolean' || !positionAndVelocity.position) {
+    if (!positionAndVelocity || typeof positionAndVelocity.position === 'boolean' || !positionAndVelocity.position) {
       return null;
     }
 
@@ -176,9 +178,9 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   }, []);
 
   // 计算轨道路径点（以当前时刻为中心，前后各半个周期）
-  const calculateOrbitPath = useCallback((satrec: satellite.SatRec, periodMinutes: number, points: number = 120): Cesium.Cartesian3[] => {
+  const calculateOrbitPath = useCallback((satrec: satellite.SatRec, periodMinutes: number, points: number = 120, baseTime?: Date): Cesium.Cartesian3[] => {
     const positions: Cesium.Cartesian3[] = [];
-    const now = new Date();
+    const now = baseTime || getCurrentTime();
     const intervalMs = (periodMinutes * 60 * 1000) / points;
     const halfPoints = Math.floor(points / 2);
 
@@ -192,7 +194,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     }
 
     return positions;
-  }, [calculatePosition]);
+  }, [calculatePosition, getCurrentTime]);
 
   // 初始化 Cesium Viewer
   useEffect(() => {
@@ -225,7 +227,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       sceneMode: is2D ? SceneMode.SCENE2D : SceneMode.SCENE3D,
       // 使用 Cesium Ion 卫星影像（需要令牌）
       baseLayer: CESIUM_ION_TOKEN
-        ? ImageryLayer.fromWorldImagery({ style: IonWorldImageryStyle.AERIAL })
+        ? ImageryLayer.fromWorldImagery({})
         : undefined,
       terrain: terrainOption,
     });
@@ -234,16 +236,21 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
 
     // 启用太阳光照 - 显示昼夜区域
     viewer.scene.globe.enableLighting = true;
-    viewer.scene.sun.show = true;
+    if (viewer.scene.sun) {
+      viewer.scene.sun.show = true;
+    }
 
     // 大气层效果
-    viewer.scene.skyAtmosphere.show = true;
+    if (viewer.scene.skyAtmosphere) {
+      viewer.scene.skyAtmosphere.show = true;
+    }
     viewer.scene.globe.showGroundAtmosphere = true;
 
-    // 设置时钟为实时模式 - 让地球姿态与真实时间同步
+    // 设置时钟 - 让地球姿态与时间同步
     viewer.clock.currentTime = JulianDate.now();
     viewer.clock.shouldAnimate = true;
     viewer.clock.multiplier = 1.0;
+    // 根据时间模式设置时钟步进方式
     viewer.clock.clockStep = ClockStep.SYSTEM_CLOCK;
 
     // 创建点集合
@@ -268,7 +275,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
 
     // 点击事件
     viewer.screenSpaceEventHandler.setInputAction(
-      (event: { position: { x: number; y: number } }) => {
+      (event: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
         const picked = viewer.scene.pick(event.position);
         if (defined(picked) && picked.id?.norad_id) {
           selectSatelliteByNorad(picked.id.norad_id);
@@ -407,40 +414,56 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   计算失败: ${calcFailCount}
   绘制轨道: ${orbitCount}`);
 
-    // 动画循环 - 每 500ms 更新卫星位置，每 30s 更新轨道
+    // 动画循环 - 更新卫星位置和轨道
+    // 实时模式：500ms 更新位置，30s 更新轨道
+    // 模拟模式：根据倍速调整更新频率
     let lastUpdate = 0;
     let lastOrbitUpdate = 0;
-    const UPDATE_INTERVAL = 500;
-    const ORBIT_UPDATE_INTERVAL = 30000;
 
     const animate = (timestamp: number) => {
+      const currentMultiplier = useTimeControlStore.getState().multiplier;
+      const currentMode = useTimeControlStore.getState().mode;
+      const isPaused = useTimeControlStore.getState().isPaused;
+
+      // 根据模式和倍速调整更新间隔
+      const UPDATE_INTERVAL = currentMode === 'simulation' && currentMultiplier > 10 ? 100 : 500;
+      const ORBIT_UPDATE_INTERVAL = currentMode === 'simulation' && currentMultiplier > 10 ? 5000 : 30000;
+
       if (timestamp - lastUpdate >= UPDATE_INTERVAL) {
         lastUpdate = timestamp;
-        const now = new Date();
+        const currentTime = useTimeControlStore.getState().getCurrentTime();
 
-        records.forEach((record) => {
-          try {
-            const pos = calculatePosition(record.satrec, now);
-            if (pos && record.point) {
-              record.point.position = Cartesian3.fromDegrees(
-                pos.longitude,
-                pos.latitude,
-                pos.altitude
-              );
+        // 更新 Cesium 时钟以同步地球姿态和光照
+        if (viewerRef.current) {
+          viewerRef.current.clock.currentTime = JulianDate.fromDate(currentTime);
+        }
+
+        if (!isPaused || currentMode === 'realtime') {
+          records.forEach((record) => {
+            try {
+              const pos = calculatePosition(record.satrec, currentTime);
+              if (pos && record.point) {
+                record.point.position = Cartesian3.fromDegrees(
+                  pos.longitude,
+                  pos.latitude,
+                  pos.altitude
+                );
+              }
+            } catch (e) {
+              // 忽略
             }
-          } catch (e) {
-            // 忽略
-          }
-        });
+          });
+        }
       }
 
       // 定期更新轨道位置（只更新可见的轨道）
       if (timestamp - lastOrbitUpdate >= ORBIT_UPDATE_INTERVAL) {
         lastOrbitUpdate = timestamp;
+        const currentTime = useTimeControlStore.getState().getCurrentTime();
         records.forEach((record) => {
           if (record.orbit && record.orbit.show) {
             try {
-              const newPositions = calculateOrbitPath(record.satrec, record.periodMinutes, 120);
+              const newPositions = calculateOrbitPath(record.satrec, record.periodMinutes, 120, currentTime);
               if (newPositions.length > 10) {
                 record.orbit.positions = newPositions;
               }
@@ -513,7 +536,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     }
 
     // 飞到选中的卫星
-    const pos = calculatePosition(record.satrec, new Date());
+    const pos = calculatePosition(record.satrec, getCurrentTime());
     if (pos) {
       viewerRef.current.camera.flyTo({
         destination: Cartesian3.fromDegrees(

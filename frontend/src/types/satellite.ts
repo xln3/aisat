@@ -18,6 +18,11 @@ export interface Satellite {
   decay_date?: string;
   status: 'active' | 'inactive' | 'decayed' | 'unknown';
   constellation?: string;
+  orbit_type?: 'LEO' | 'MEO' | 'GEO' | 'HEO';
+  apogee_km?: number;
+  perigee_km?: number;
+  inclination_deg?: number;
+  period_min?: number;
   tle_line1?: string;
   tle_line2?: string;
   tle_epoch?: string;
@@ -65,8 +70,9 @@ export interface Source {
 export interface SatelliteEvent {
   id: string;
   satellite_id?: string;
-  event_type: 'news' | 'status_change' | 'mission_update' | 'launch' | 'anomaly';
+  event_type: 'news' | 'status_change' | 'mission_update' | 'launch' | 'anomaly' | 'maneuver' | 'tle_update';
   title?: string;
+  description?: string;
   content?: string;
   summary?: string;
   source_id?: string;

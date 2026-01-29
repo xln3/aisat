@@ -11,7 +11,7 @@ import './Controls.css';
 
 export const SearchPanel: React.FC = () => {
   const [query, setQuery] = useState('');
-  const { satellites, search, searchResults, selectSatelliteByNorad } = useSatelliteStore();
+  const { search, searchResults, selectSatelliteByNorad } = useSatelliteStore();
 
   const debouncedSearch = useMemo(
     () => debounce((q: string) => search(q), 300),
