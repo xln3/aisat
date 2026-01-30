@@ -1,9 +1,9 @@
 /**
  * 科普主页
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Layout, Card, Row, Col, Typography, Spin, Input, Empty, Tag, Tabs } from 'antd';
+import { Layout, Card, Row, Col, Typography, Spin, Input, Empty, Tag, Tabs, Result, Button } from 'antd';
 import {
   BookOutlined,
   SearchOutlined,
@@ -11,6 +11,7 @@ import {
   FolderOutlined,
   LinkOutlined,
 } from '@ant-design/icons';
+import { debounce } from 'lodash';
 import * as educationApi from '../../services/educationApi';
 import type { CategoryWithChildren, ArticleBrief } from '../../services/educationApi';
 import './Education.css';
@@ -30,6 +31,7 @@ export default function EducationPage() {
   const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
   const [articles, setArticles] = useState<ArticleBrief[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<ArticleBrief[]>([]);
   const [searching, setSearching] = useState(false);
@@ -40,6 +42,7 @@ export default function EducationPage() {
 
   const loadData = async () => {
     setLoading(true);
+    setError(null);
     try {
       const [cats, arts] = await Promise.all([
         educationApi.getCategories(),
@@ -49,12 +52,13 @@ export default function EducationPage() {
       setArticles(arts.items);
     } catch (error) {
       console.error('Failed to load education data:', error);
+      setError(error instanceof Error ? error.message : '加载失败');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSearch = async (value: string) => {
+  const performSearch = useCallback(async (value: string) => {
     if (!value.trim()) {
       setSearchResults([]);
       return;
@@ -68,6 +72,23 @@ export default function EducationPage() {
     } finally {
       setSearching(false);
     }
+  }, []);
+
+  const debouncedSearch = useMemo(
+    () => debounce(performSearch, 300),
+    [performSearch]
+  );
+
+  // 清理
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [debouncedSearch]);
+
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+    debouncedSearch(value);
   };
 
   const renderCategoryCard = (category: CategoryWithChildren) => (
@@ -142,6 +163,30 @@ export default function EducationPage() {
     );
   }
 
+  if (error) {
+    return (
+      <Layout className="main-layout education-layout">
+        <Content className="education-content">
+          <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+            <Result
+              status="error"
+              title="加载失败"
+              subTitle={error}
+              extra={[
+                <Button type="primary" key="retry" onClick={loadData}>
+                  重试
+                </Button>,
+                <Button key="back" onClick={() => window.location.href = '/'}>
+                  返回首页
+                </Button>
+              ]}
+            />
+          </div>
+        </Content>
+      </Layout>
+    );
+  }
+
   return (
     <Layout className="main-layout education-layout">
       <Content className="education-content">
@@ -160,7 +205,7 @@ export default function EducationPage() {
             size="large"
             className="education-search"
             onSearch={handleSearch}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearch(e.target.value)}
             loading={searching}
           />
         </div>

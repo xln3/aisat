@@ -14,6 +14,14 @@ import type {
 } from '../types/satellite';
 import * as api from '../services/api';
 
+interface LoadingProgress {
+  current: number;
+  total: number;
+  percentage: number;
+  isLoading: boolean;
+  error: string | null;
+}
+
 interface SatelliteState {
   // 数据
   satellites: Satellite[];
@@ -40,9 +48,11 @@ interface SatelliteState {
   // 加载状态
   loading: boolean;
   error: string | null;
+  loadingProgress: LoadingProgress;
 
   // Actions
   loadSatellites: (params?: api.ListSatellitesParams) => Promise<void>;
+  loadSatellitesWithProgress: (params?: api.ListSatellitesParams) => Promise<void>;
   loadSpecialSatellites: () => Promise<void>;
   loadConstellations: () => Promise<void>;
   loadSources: () => Promise<void>;
@@ -97,6 +107,14 @@ export const useSatelliteStore = create<SatelliteState>((set, get) => ({
   loading: false,
   error: null,
 
+  loadingProgress: {
+    current: 0,
+    total: 0,
+    percentage: 0,
+    isLoading: false,
+    error: null,
+  },
+
   // 加载卫星列表
   loadSatellites: async (params = {}) => {
     set({ loading: true, error: null });
@@ -105,6 +123,75 @@ export const useSatelliteStore = create<SatelliteState>((set, get) => ({
       set({ satellites: response.items, loading: false });
     } catch (e) {
       set({ error: (e as Error).message, loading: false });
+    }
+  },
+
+  // 分块加载卫星列表（带进度）
+  loadSatellitesWithProgress: async (params = {}) => {
+    const CHUNK_SIZE = 3000;
+    const TOTAL_SIZE = params.page_size || 15000;
+    const NUM_CHUNKS = Math.ceil(TOTAL_SIZE / CHUNK_SIZE);
+
+    set({
+      loadingProgress: {
+        current: 0,
+        total: TOTAL_SIZE,
+        percentage: 0,
+        isLoading: true,
+        error: null
+      },
+      satellites: [],
+      loading: true,
+      error: null
+    });
+
+    try {
+      const allSatellites: Satellite[] = [];
+
+      for (let i = 0; i < NUM_CHUNKS; i++) {
+        const page = i + 1;
+        const response = await api.listSatellites({
+          ...params,
+          page,
+          page_size: CHUNK_SIZE,
+        });
+
+        allSatellites.push(...response.items);
+
+        const current = allSatellites.length;
+        const percentage = Math.round((current / TOTAL_SIZE) * 100);
+
+        set({
+          satellites: allSatellites,
+          loadingProgress: {
+            current,
+            total: TOTAL_SIZE,
+            percentage,
+            isLoading: i < NUM_CHUNKS - 1,
+            error: null,
+          }
+        });
+
+        // 小延迟让 UI 更新更流畅
+        if (i < NUM_CHUNKS - 1) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      }
+
+      set({ loading: false });
+    } catch (e) {
+      const error = (e as Error).message;
+      set({
+        error,
+        loading: false,
+        loadingProgress: {
+          current: get().satellites.length,
+          total: TOTAL_SIZE,
+          percentage: 0,
+          isLoading: false,
+          error,
+        }
+      });
     }
   },
 

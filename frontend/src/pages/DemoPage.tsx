@@ -7,6 +7,7 @@ import { RocketOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import TimeControls from '../components/TimeControls';
 import SatellitePanel from '../components/SatellitePanel';
 import ManeuverControls from '../components/ManeuverControls';
+import LoadingProgress from '../components/LoadingProgress';
 import { useSatelliteStore } from '../stores/satelliteStore';
 import '../App.css';
 
@@ -26,11 +27,15 @@ function LoadingFallback() {
 export default function DemoPage() {
   const [showManeuver, setShowManeuver] = useState(false);
   const [rightCollapsed, setRightCollapsed] = useState(true);
-  const { loadSatellites, selectedSatellite } = useSatelliteStore();
+  const {
+    loadSatellitesWithProgress,
+    loadingProgress,
+    selectedSatellite
+  } = useSatelliteStore();
 
   // 加载卫星数据
   useEffect(() => {
-    loadSatellites({ page_size: 15000 });
+    loadSatellitesWithProgress({ page_size: 15000 });
   }, []);
 
   // 选中卫星时自动展开右侧面板
@@ -47,6 +52,21 @@ export default function DemoPage() {
           <GlobeView />
         </Suspense>
         <TimeControls />
+
+        {loadingProgress.isLoading && (
+          <div style={{
+            position: 'absolute',
+            top: 80,
+            left: 16,
+            zIndex: 100,
+            background: 'rgba(20, 27, 45, 0.95)',
+            padding: '8px 12px',
+            borderRadius: 6,
+            border: '1px solid #2d3a52',
+          }}>
+            <LoadingProgress {...loadingProgress} compact />
+          </div>
+        )}
 
         {/* 变轨模拟入口按钮 */}
         <Button

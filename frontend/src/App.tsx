@@ -9,6 +9,7 @@ import { useSatelliteStore } from './stores/satelliteStore';
 import { SearchPanel, ViewToggle } from './components/Controls';
 import SatellitePanel from './components/SatellitePanel';
 import Header from './components/Header';
+import LoadingProgress from './components/LoadingProgress';
 import SourcesPage from './pages/SourcesPage';
 import DemoPage from './pages/DemoPage';
 import DataPage from './pages/DataPage';
@@ -79,8 +80,9 @@ function MainView() {
   const {
     viewMode,
     loading,
+    loadingProgress,
     stats,
-    loadSatellites,
+    loadSatellitesWithProgress,
     loadConstellations,
     loadStats,
     error,
@@ -93,7 +95,7 @@ function MainView() {
   // 初始化数据
   useEffect(() => {
     // 加载所有卫星（含 TLE 数据），前端用 satellite.js 计算位置
-    loadSatellites({ page_size: 15000 });
+    loadSatellitesWithProgress({ page_size: 15000 });
     loadConstellations();
     loadStats();
   }, []);
@@ -148,6 +150,19 @@ function MainView() {
           {viewMode.dimension === '3d' ? <GlobeView /> : <MapView />}
         </Suspense>
         <DataLoadingOverlay loading={loading} stats={stats} />
+
+        {loadingProgress.isLoading && (
+          <div style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 1001,
+            width: 400,
+          }}>
+            <LoadingProgress {...loadingProgress} />
+          </div>
+        )}
 
         {/* 右侧收起/展开按钮 */}
         <div

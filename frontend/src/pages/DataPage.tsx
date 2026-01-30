@@ -7,6 +7,7 @@ import { Layout, Table, Input, Select, Tag, Space, Card, Switch, Tooltip } from 
 import type { ColumnsType } from 'antd/es/table';
 import { StarFilled, RobotOutlined, ThunderboltOutlined, WifiOutlined, CodeOutlined } from '@ant-design/icons';
 import { useSatelliteStore } from '../stores/satelliteStore';
+import LoadingProgress from '../components/LoadingProgress';
 import type { Satellite } from '../types/satellite';
 
 const { Content } = Layout;
@@ -47,7 +48,13 @@ const renderSpecialTags = (tags: string[] | undefined) => {
 
 export default function DataPage() {
   const navigate = useNavigate();
-  const { satellites, loading, loadSatellites, constellations } = useSatelliteStore();
+  const {
+    satellites,
+    loading,
+    loadSatellitesWithProgress,
+    loadingProgress,
+    constellations
+  } = useSatelliteStore();
   const [searchText, setSearchText] = useState('');
   const [selectedConstellation, setSelectedConstellation] = useState<string | null>(null);
   const [showSpecialOnly, setShowSpecialOnly] = useState(false);
@@ -55,7 +62,7 @@ export default function DataPage() {
 
   useEffect(() => {
     if (satellites.length === 0) {
-      loadSatellites({ page_size: 15000 });
+      loadSatellitesWithProgress({ page_size: 15000 });
     }
   }, []);
 
@@ -165,6 +172,12 @@ export default function DataPage() {
           style={{ background: '#141b2d', borderColor: '#2d3a52' }}
           styles={{ header: { borderBottomColor: '#2d3a52', color: '#00d4ff' } }}
         >
+          {loadingProgress.isLoading && (
+            <div style={{ marginBottom: 16 }}>
+              <LoadingProgress {...loadingProgress} />
+            </div>
+          )}
+
           <Space style={{ marginBottom: 16 }} wrap>
             <Search
               placeholder="搜索卫星名称或 NORAD ID"

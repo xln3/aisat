@@ -32,16 +32,23 @@ async def list_categories(
     result = await db.execute(query)
     categories = result.scalars().all()
 
-    # 第一遍：为每个分类创建响应对象并计算文章数
+    # 优化：一次查询获取所有分类的文章数量
+    count_query = select(
+        EducationArticle.category_id,
+        func.count().label('article_count')
+    ).where(
+        EducationArticle.status == 'published'
+    ).group_by(
+        EducationArticle.category_id
+    )
+    count_result = await db.execute(count_query)
+    counts_dict = {str(cat_id): count for cat_id, count in count_result}
+
+    # 第一遍：为每个分类创建响应对象
     response_map = {}
     for cat in categories:
-        # 计算该分类下的文章数量
-        count_query = select(func.count()).select_from(EducationArticle).where(
-            EducationArticle.category_id == cat.id,
-            EducationArticle.status == 'published'
-        )
-        count_result = await db.execute(count_query)
-        article_count = count_result.scalar() or 0
+        # 从字典获取预计算的文章数量
+        article_count = counts_dict.get(str(cat.id), 0)
 
         cat_response = CategoryWithChildren(
             id=cat.id,
