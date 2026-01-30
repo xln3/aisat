@@ -16,6 +16,7 @@ numpy==2.2.1
 # HTTP 客户端
 aiohttp==3.11.11
 httpx==0.28.1
+spacetrack==1.4.0
 
 # LLM / AI
 openai==1.59.5
