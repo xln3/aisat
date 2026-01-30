@@ -1,0 +1,173 @@
+/* 碰撞显示组件样式 - 深色航天主题 */
+.collision-card {
+  background: #1f2940;
+  border-color: #2d3a52;
+}
+
+.collision-card .ant-card-head {
+  border-bottom-color: #2d3a52;
+}
+
+.collision-card .ant-card-head-title {
+  color: #00d4ff;
+}
+
+.collision-card .ant-list-item {
+  border-bottom-color: #2d3a52;
+}
+
+.collision-item {
+  border-radius: 6px;
+  margin-bottom: 8px;
+  padding: 12px !important;
+  border: 1px solid #2d3a52;
+}
+
+.collision-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 风险等级背景色 */
+.collision-item.risk-critical {
+  background: rgba(255, 77, 79, 0.15);
+  border-color: rgba(255, 77, 79, 0.3);
+}
+
+.collision-item.risk-warning {
+  background: rgba(250, 173, 20, 0.15);
+  border-color: rgba(250, 173, 20, 0.3);
+}
+
+.collision-item.risk-safe {
+  background: rgba(82, 196, 26, 0.15);
+  border-color: rgba(82, 196, 26, 0.3);
+}
+
+.collision-item .ant-list-item-meta-title {
+  color: #e6f1ff;
+}
+
+.collision-item .ant-list-item-meta-title .ant-typography {
+  color: #e6f1ff;
+}
+
+.collision-item .ant-list-item-meta-title .ant-typography-secondary {
+  color: #8892b0 !important;
+}
+
+.collision-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.collision-details .detail-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #8892b0;
+}
+
+.collision-details .detail-row .anticon {
+  color: #5a6a8a;
+}
+
+.collision-details .detail-row .ant-typography {
+  color: #8892b0;
+}
+
+.collision-details .detail-row .ant-typography-secondary {
+  color: #5a6a8a !important;
+}
+
+/* 按钮样式 */
+.collision-item .ant-btn {
+  background: transparent;
+  border-color: #2d3a52;
+  color: #8892b0;
+}
+
+.collision-item .ant-btn:hover {
+  border-color: #00d4ff;
+  color: #00d4ff;
+}
+
+.collision-item .ant-btn-primary {
+  background: transparent;
+  border-color: #52c41a;
+  color: #52c41a;
+}
+
+.collision-item .ant-btn-primary:hover {
+  background: rgba(82, 196, 26, 0.1);
+  border-color: #73d13d;
+  color: #73d13d;
+}
+
+/* 避让方案 */
+.avoidance-section {
+  margin-top: 16px;
+  padding: 12px;
+  background: rgba(82, 196, 26, 0.1);
+  border: 1px solid rgba(82, 196, 26, 0.3);
+  border-radius: 6px;
+}
+
+.avoidance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.avoidance-header .ant-typography {
+  color: #52c41a;
+}
+
+.avoidance-header .ant-switch {
+  background: #2d3a52;
+}
+
+.avoidance-header .ant-switch-checked {
+  background: #52c41a;
+}
+
+.avoidance-header .ant-btn {
+  background: transparent;
+  border-color: #2d3a52;
+  color: #8892b0;
+}
+
+.avoidance-header .ant-btn:hover {
+  border-color: #8892b0;
+  color: #e6f1ff;
+}
+
+.avoidance-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.avoidance-details .detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.avoidance-details .detail-item > span:first-child {
+  font-size: 11px;
+  color: #5a6a8a;
+}
+
+.avoidance-details .detail-item > span:last-child {
+  font-size: 13px;
+  color: #e6f1ff;
+}
+
+/* Empty 状态 */
+.collision-card .ant-empty-description {
+  color: #5a6a8a;
+}

@@ -26,7 +26,9 @@ const {
 
 import { useSatelliteStore } from '../../stores/satelliteStore';
 import { useTimeControlStore } from '../../stores/timeControlStore';
+import { useManeuverStore } from '../../stores/maneuverStore';
 import type { Satellite } from '../../types/satellite';
+import type { TrajectoryPoint } from '../../types/maneuver';
 import './GlobeView.css';
 
 // 空间环境可视化组件
@@ -77,6 +79,14 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   const selectedOrbitRef = useRef<Cesium.Polyline | null>(null);
   const labelsLayerRef = useRef<Cesium.ImageryLayer | null>(null);
 
+  // 变轨模拟轨道引用
+  const maneuverOrbitsRef = useRef<{
+    original?: Cesium.Polyline;
+    new?: Cesium.Polyline;
+    avoidance?: Cesium.Polyline;
+    collisionPoints: Cesium.PointPrimitive[];
+  }>({ collisionPoints: [] });
+
   const [showOrbits, setShowOrbits] = useState(true);
   const [showLighting, setShowLighting] = useState(true);
   const [showTerrain, setShowTerrain] = useState(true);
@@ -93,6 +103,16 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   } = useSatelliteStore();
 
   const { getCurrentTime } = useTimeControlStore();
+
+  // 变轨模拟状态
+  const {
+    isSimulating,
+    originalTrajectory,
+    newTrajectory,
+    avoidanceTrajectory,
+    showAvoidance,
+    collisionPredictions,
+  } = useManeuverStore();
 
   // 根据卫星类型获取颜色
   const getColor = useCallback((sat: Satellite): Cesium.Color => {
@@ -576,6 +596,95 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       });
     }
   }, [selectedSatelliteId, satellites, calculatePosition, calculateOrbitPath]);
+
+  // 辅助函数：将轨迹点转换为 Cesium 坐标
+  const trajectoryToPositions = useCallback((trajectory: TrajectoryPoint[]): Cesium.Cartesian3[] => {
+    return trajectory.map((point) =>
+      Cartesian3.fromDegrees(point.longitude, point.latitude, point.altitude_km * 1000)
+    );
+  }, []);
+
+  // 变轨模拟轨道可视化
+  useEffect(() => {
+    if (!orbitsRef.current || !pointsRef.current) return;
+
+    const orbits = orbitsRef.current;
+    const points = pointsRef.current;
+    const maneuverOrbits = maneuverOrbitsRef.current;
+
+    // 清除之前的变轨轨道
+    if (maneuverOrbits.original) {
+      orbits.remove(maneuverOrbits.original);
+      maneuverOrbits.original = undefined;
+    }
+    if (maneuverOrbits.new) {
+      orbits.remove(maneuverOrbits.new);
+      maneuverOrbits.new = undefined;
+    }
+    if (maneuverOrbits.avoidance) {
+      orbits.remove(maneuverOrbits.avoidance);
+      maneuverOrbits.avoidance = undefined;
+    }
+    // 清除碰撞点
+    maneuverOrbits.collisionPoints.forEach((p) => points.remove(p));
+    maneuverOrbits.collisionPoints = [];
+
+    if (!isSimulating) return;
+
+    // 添加原始轨道（白色虚线）
+    if (originalTrajectory.length > 0) {
+      const positions = trajectoryToPositions(originalTrajectory);
+      maneuverOrbits.original = orbits.add({
+        positions,
+        width: 1.5,
+        material: Material.fromType('PolylineDash', {
+          color: Color.WHITE.withAlpha(0.6),
+          dashLength: 16,
+        }),
+        show: true,
+      });
+    }
+
+    // 添加变轨后轨道
+    if (showAvoidance && avoidanceTrajectory.length > 0) {
+      // 避让轨道（蓝色实线）
+      const positions = trajectoryToPositions(avoidanceTrajectory);
+      maneuverOrbits.avoidance = orbits.add({
+        positions,
+        width: 2,
+        material: Material.fromType('Color', {
+          color: Color.DODGERBLUE,
+        }),
+        show: true,
+      });
+    } else if (newTrajectory.length > 0) {
+      // 变轨后轨道（绿色实线）
+      const positions = trajectoryToPositions(newTrajectory);
+      maneuverOrbits.new = orbits.add({
+        positions,
+        width: 2,
+        material: Material.fromType('Color', {
+          color: Color.LIME,
+        }),
+        show: true,
+      });
+    }
+
+    // 添加碰撞点标记（红色闪烁点）
+    collisionPredictions.forEach((collision) => {
+      const pos = collision.primary_position_km;
+      // 使用简化的地理位置估算
+      const collisionPoint = points.add({
+        position: Cartesian3.fromArray([pos[0] * 1000, pos[1] * 1000, pos[2] * 1000]),
+        pixelSize: collision.risk_level === 'critical' ? 15 : 10,
+        color: collision.risk_level === 'critical' ? Color.RED : Color.ORANGE,
+        show: true,
+        id: { type: 'collision', norad_id: collision.secondary_norad_id },
+      });
+      maneuverOrbits.collisionPoints.push(collisionPoint);
+    });
+
+  }, [isSimulating, originalTrajectory, newTrajectory, avoidanceTrajectory, showAvoidance, collisionPredictions, trajectoryToPositions]);
 
   return (
     <div className="globe-wrapper">

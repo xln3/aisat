@@ -15,6 +15,12 @@ from .education import (
     ArticleBase, ArticleCreate, ArticleUpdate, ArticleBrief, ArticleResponse,
     ArticleListResponse, SearchResult,
 )
+from .simulation import (
+    ThrustDirection, RiskLevel, TrajectoryPoint, OrbitalElements,
+    ManeuverRequest, ManeuverResponse,
+    CollisionCheckRequest, CollisionPrediction, CollisionCheckResponse,
+    AvoidanceRequest, AvoidanceManeuver, AvoidanceResponse,
+)
 
 __all__ = [
     "SatelliteBase", "SatelliteCreate", "SatelliteUpdate", "SatelliteResponse",
@@ -28,4 +34,9 @@ __all__ = [
     "ReferenceBase", "ReferenceCreate", "ReferenceUpdate", "ReferenceResponse",
     "ArticleBase", "ArticleCreate", "ArticleUpdate", "ArticleBrief", "ArticleResponse",
     "ArticleListResponse", "SearchResult",
+    # Simulation
+    "ThrustDirection", "RiskLevel", "TrajectoryPoint", "OrbitalElements",
+    "ManeuverRequest", "ManeuverResponse",
+    "CollisionCheckRequest", "CollisionPrediction", "CollisionCheckResponse",
+    "AvoidanceRequest", "AvoidanceManeuver", "AvoidanceResponse",
 ]

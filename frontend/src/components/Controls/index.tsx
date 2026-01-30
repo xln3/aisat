@@ -3,3 +3,4 @@
  */
 export { SearchPanel } from './SearchPanel';
 export { ViewToggle } from './ViewToggle';
+export { ManeuverControls } from '../ManeuverControls';

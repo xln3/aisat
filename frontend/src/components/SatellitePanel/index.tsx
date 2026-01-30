@@ -2,10 +2,11 @@
  * 卫星详情面板
  */
 import { Card, Tabs, Button, Spin, Empty } from 'antd';
-import { CloseOutlined, ReloadOutlined } from '@ant-design/icons';
+import { CloseOutlined, ReloadOutlined, RocketOutlined } from '@ant-design/icons';
 import { useSatelliteStore } from '../../stores/satelliteStore';
 import BasicInfo from './BasicInfo';
 import Timeline from './Timeline';
+import ManeuverControls from '../ManeuverControls';
 import './SatellitePanel.css';
 
 interface SatellitePanelProps {
@@ -52,6 +53,16 @@ export const SatellitePanel: React.FC<SatellitePanelProps> = ({ onClose }) => {
       key: 'timeline',
       label: `动态 (${selectedEvents.length})`,
       children: <Timeline events={selectedEvents} />,
+    },
+    {
+      key: 'maneuver',
+      label: (
+        <span>
+          <RocketOutlined style={{ marginRight: 4 }} />
+          变轨
+        </span>
+      ),
+      children: <ManeuverControls />,
     },
   ];
 

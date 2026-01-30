@@ -5,7 +5,7 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
-from .api import satellites_router, events_router, sources_router, positions_router, education_router, space_weather_router
+from .api import satellites_router, events_router, sources_router, positions_router, education_router, space_weather_router, simulation_router
 from .api.websocket import router as websocket_router
 
 settings = get_settings()
@@ -86,6 +86,7 @@ app.include_router(sources_router, prefix="/api")
 app.include_router(positions_router, prefix="/api")
 app.include_router(education_router, prefix="/api")
 app.include_router(space_weather_router, prefix="/api")
+app.include_router(simulation_router, prefix="/api")
 
 # 注册 WebSocket 路由
 app.include_router(websocket_router)

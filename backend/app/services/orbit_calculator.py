@@ -149,6 +149,44 @@ class OrbitCalculator:
 
         return results
 
+    def get_state_vector_eci(
+        self,
+        tle_line1: str,
+        tle_line2: str,
+        name: str,
+        time: Optional[datetime] = None,
+    ) -> dict:
+        """获取卫星在 ECI (地心惯性坐标系) 中的状态向量
+
+        Args:
+            tle_line1: TLE 第一行
+            tle_line2: TLE 第二行
+            name: 卫星名称
+            time: 计算时间，默认为当前时间
+
+        Returns:
+            包含位置(km)和速度(km/s)的状态向量字典
+        """
+        if time is None:
+            time = datetime.utcnow()
+
+        sat = self._get_or_create_satellite(name, tle_line1, tle_line2)
+        t = self.ts.utc(time.year, time.month, time.day,
+                        time.hour, time.minute, time.second + time.microsecond / 1e6)
+
+        geocentric = sat.at(t)
+
+        # 位置 (km) - GCRS 坐标系，与 ECI 等效用于轨道计算
+        position_km = geocentric.position.km
+        # 速度 (km/s)
+        velocity_km_s = geocentric.velocity.km_per_s
+
+        return {
+            "position_km": list(position_km),  # [x, y, z]
+            "velocity_km_s": list(velocity_km_s),  # [vx, vy, vz]
+            "epoch": time.isoformat(),
+        }
+
     def get_orbital_parameters(
         self,
         tle_line1: str,
