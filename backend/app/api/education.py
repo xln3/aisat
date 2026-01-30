@@ -32,12 +32,10 @@ async def list_categories(
     result = await db.execute(query)
     categories = result.scalars().all()
 
-    # 构建树形结构
-    category_map = {str(c.id): c for c in categories}
-    root_categories = []
-
+    # 第一遍：为每个分类创建响应对象并计算文章数
+    response_map = {}
     for cat in categories:
-        # 计算文章数量
+        # 计算该分类下的文章数量
         count_query = select(func.count()).select_from(EducationArticle).where(
             EducationArticle.category_id == cat.id,
             EducationArticle.status == 'published'
@@ -58,17 +56,18 @@ async def list_categories(
             children=[],
             article_count=article_count,
         )
+        response_map[str(cat.id)] = cat_response
 
+    # 第二遍：构建树形结构
+    root_categories = []
+    for cat in categories:
+        cat_response = response_map[str(cat.id)]
         if cat.parent_id is None:
             root_categories.append(cat_response)
         else:
-            parent = category_map.get(str(cat.parent_id))
-            if parent:
-                # 找到对应的响应对象并添加子分类
-                for root in root_categories:
-                    if str(root.id) == str(cat.parent_id):
-                        root.children.append(cat_response)
-                        break
+            parent_response = response_map.get(str(cat.parent_id))
+            if parent_response:
+                parent_response.children.append(cat_response)
 
     return root_categories
 

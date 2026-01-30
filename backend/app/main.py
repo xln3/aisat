@@ -23,6 +23,23 @@ async def lifespan(app: FastAPI):
     # 启动时
     print("Starting Satellite Tracker API...")
 
+    # 初始化教育系统数据
+    try:
+        from .init_education import init_education_tables, init_default_data
+        await init_education_tables(drop_existing=False)
+        await init_default_data()
+        print("Education system initialized")
+    except Exception as e:
+        print(f"Failed to initialize education system: {e}")
+
+    # 填充科普文章
+    try:
+        from .seed_education_content import seed_articles
+        await seed_articles()
+        print("Education articles seeded")
+    except Exception as e:
+        print(f"Failed to seed education articles: {e}")
+
     # 启动调度器
     try:
         from scheduler import scheduler

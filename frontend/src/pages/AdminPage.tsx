@@ -32,7 +32,7 @@ import {
   ApiOutlined,
 } from '@ant-design/icons';
 import * as api from '../services/api';
-import type { SchedulerStatus, SchedulerJob } from '../services/api';
+import type { SchedulerStatus } from '../services/api';
 
 const { Content } = Layout;
 

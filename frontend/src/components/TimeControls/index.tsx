@@ -40,14 +40,32 @@ export default function TimeControls() {
     }
   }, []);
 
+  // 使用 requestAnimationFrame 实现平滑的60fps动画
   useEffect(() => {
     if (mode !== 'simulation' || isPaused) return;
 
-    const interval = setInterval(() => {
-      tick();
-    }, 1000);
+    let animationFrameId: number;
+    let lastFrameTime = performance.now();
 
-    return () => clearInterval(interval);
+    const animate = (currentTime: number) => {
+      const deltaMs = currentTime - lastFrameTime;
+
+      // 只在达到目标帧间隔时更新，避免过于频繁的更新
+      if (deltaMs >= 16) { // ~60fps
+        tick(deltaMs);
+        lastFrameTime = currentTime;
+      }
+
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animationFrameId = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+    };
   }, [mode, isPaused, tick]);
 
   const daysDiff = Math.abs(dayjs(simulationTime).diff(dayjs(), 'day'));

@@ -33,6 +33,7 @@ import './GlobeView.css';
 import { RadiationBelts } from './RadiationBelts';
 import { SolarWind } from './SolarWind';
 import { CosmicRays } from './CosmicRays';
+import { OrbitAltitudeScale } from './OrbitAltitudeScale';
 
 // Cesium Ion 令牌 - 用于访问 World Terrain 等资源
 // 在 frontend/.env 文件中设置 VITE_CESIUM_ION_TOKEN
@@ -80,6 +81,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
   const [showLighting, setShowLighting] = useState(true);
   const [showTerrain, setShowTerrain] = useState(true);
   const [showLabels, setShowLabels] = useState(false);
+  const [showAltitudeScale, setShowAltitudeScale] = useState(false);
   const [terrainLoaded, setTerrainLoaded] = useState(false);
 
   const {
@@ -431,8 +433,29 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       const isPaused = useTimeControlStore.getState().isPaused;
 
       // 根据模式和倍速调整更新间隔
-      const UPDATE_INTERVAL = currentMode === 'simulation' && currentMultiplier > 10 ? 100 : 500;
-      const ORBIT_UPDATE_INTERVAL = currentMode === 'simulation' && currentMultiplier > 10 ? 5000 : 30000;
+      // 高倍速时需要更频繁更新以保证动画流畅
+      // 但也要考虑性能，不能太频繁
+      let UPDATE_INTERVAL: number;
+      let ORBIT_UPDATE_INTERVAL: number;
+
+      if (currentMode === 'simulation') {
+        if (currentMultiplier >= 1000) {
+          UPDATE_INTERVAL = 33; // ~30fps，确保1000x倍速流畅
+          ORBIT_UPDATE_INTERVAL = 2000;
+        } else if (currentMultiplier >= 100) {
+          UPDATE_INTERVAL = 50; // ~20fps
+          ORBIT_UPDATE_INTERVAL = 5000;
+        } else if (currentMultiplier >= 10) {
+          UPDATE_INTERVAL = 100; // ~10fps
+          ORBIT_UPDATE_INTERVAL = 10000;
+        } else {
+          UPDATE_INTERVAL = 200; // ~5fps，低倍速不需要太高帧率
+          ORBIT_UPDATE_INTERVAL = 30000;
+        }
+      } else {
+        UPDATE_INTERVAL = 500; // 实时模式保持低频率
+        ORBIT_UPDATE_INTERVAL = 30000;
+      }
 
       if (timestamp - lastUpdate >= UPDATE_INTERVAL) {
         lastUpdate = timestamp;
@@ -561,6 +584,8 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       <RadiationBelts viewer={viewerRef.current} />
       <SolarWind viewer={viewerRef.current} />
       <CosmicRays viewer={viewerRef.current} />
+      {/* 轨道高度比例尺 */}
+      <OrbitAltitudeScale viewer={viewerRef.current} show={showAltitudeScale} />
       <div className="globe-controls">
         <label>
           <input
@@ -594,6 +619,14 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
             onChange={(e) => setShowLabels(e.target.checked)}
           />
           行政区划
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showAltitudeScale}
+            onChange={(e) => setShowAltitudeScale(e.target.checked)}
+          />
+          轨道高度
         </label>
       </div>
     </div>

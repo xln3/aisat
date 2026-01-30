@@ -120,8 +120,7 @@ export default function NewsPage() {
 
   const loadPendingCount = async () => {
     try {
-      const pending = await api.getPendingEvents(1);
-      // 这里简单估算，实际应该从API获取总数
+      // 从API获取待审核事件总数
       const response = await api.listEvents({ review_status: 'pending', page_size: 1 });
       setPendingCount(response.total);
     } catch (e) {
