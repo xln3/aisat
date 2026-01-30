@@ -31,6 +31,10 @@ interface SpaceEnvironmentState {
   // 宇宙射线
   showCosmicRays: boolean;
 
+  // 地磁层
+  showMagnetosphere: boolean;
+  magnetosphereOpacity: number;
+
   // Actions
   setShowInnerBelt: (show: boolean) => void;
   setShowOuterBelt: (show: boolean) => void;
@@ -40,13 +44,15 @@ interface SpaceEnvironmentState {
   setKpIndexData: (data: KpIndexData | null) => void;
   setSolarWindLoading: (loading: boolean) => void;
   setShowCosmicRays: (show: boolean) => void;
+  setShowMagnetosphere: (show: boolean) => void;
+  setMagnetosphereOpacity: (opacity: number) => void;
 }
 
 export const useSpaceEnvironmentStore = create<SpaceEnvironmentState>((set) => ({
   // 初始状态 - 默认关闭所有效果
   showInnerBelt: false,
   showOuterBelt: false,
-  beltOpacity: 0.3,
+  beltOpacity: 0.6, // 提高辐射带不透明度
 
   showSolarWind: false,
   solarWindData: null,
@@ -54,6 +60,9 @@ export const useSpaceEnvironmentStore = create<SpaceEnvironmentState>((set) => (
   solarWindLoading: false,
 
   showCosmicRays: false,
+
+  showMagnetosphere: false,
+  magnetosphereOpacity: 0.8, // 提高地磁层不透明度
 
   // Actions
   setShowInnerBelt: (show) => set({ showInnerBelt: show }),
@@ -64,4 +73,6 @@ export const useSpaceEnvironmentStore = create<SpaceEnvironmentState>((set) => (
   setKpIndexData: (data) => set({ kpIndexData: data }),
   setSolarWindLoading: (loading) => set({ solarWindLoading: loading }),
   setShowCosmicRays: (show) => set({ showCosmicRays: show }),
+  setShowMagnetosphere: (show) => set({ showMagnetosphere: show }),
+  setMagnetosphereOpacity: (opacity) => set({ magnetosphereOpacity: opacity }),
 }));

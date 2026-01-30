@@ -278,21 +278,31 @@ class ManeuverSimulator:
         vel: np.ndarray,
         time: datetime,
     ) -> TrajectoryPoint:
-        """状态向量转轨迹点"""
-        # ECI 转经纬度高度（简化计算）
+        """状态向量转轨迹点（ECI 转地理坐标）"""
+        # 使用 skyfield 进行正确的坐标转换（考虑地球自转）
+        from skyfield.positionlib import Geocentric
+        from skyfield.units import Distance, Velocity
+
+        # 构建 Geocentric 位置对象
+        t = self._datetime_to_skyfield(time)
+        pos_obj = Geocentric(
+            [Distance(km=pos[0]), Distance(km=pos[1]), Distance(km=pos[2])],
+            velocity_km_per_s=[vel[0], vel[1], vel[2]],
+            t=t
+        )
+
+        # 转换到地理坐标（自动考虑地球自转）
+        subpoint = pos_obj.subpoint()
+
         r = np.linalg.norm(pos)
         altitude = r - EARTH_RADIUS
-
-        # 简化的地理坐标转换（忽略地球自转）
-        lat = np.degrees(np.arcsin(pos[2] / r))
-        lon = np.degrees(np.arctan2(pos[1], pos[0]))
 
         return TrajectoryPoint(
             time=time,
             position_km=list(pos),
             velocity_km_s=list(vel),
-            latitude=lat,
-            longitude=lon,
+            latitude=subpoint.latitude.degrees,
+            longitude=subpoint.longitude.degrees,
             altitude_km=altitude,
         )
 

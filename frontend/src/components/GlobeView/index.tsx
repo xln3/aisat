@@ -27,6 +27,7 @@ const {
 import { useSatelliteStore } from '../../stores/satelliteStore';
 import { useTimeControlStore } from '../../stores/timeControlStore';
 import { useManeuverStore } from '../../stores/maneuverStore';
+import { useSpaceEnvironmentStore } from '../../stores/spaceEnvironmentStore';
 import type { Satellite } from '../../types/satellite';
 import type { TrajectoryPoint } from '../../types/maneuver';
 import './GlobeView.css';
@@ -35,6 +36,7 @@ import './GlobeView.css';
 import { RadiationBelts } from './RadiationBelts';
 import { SolarWind } from './SolarWind';
 import { CosmicRays } from './CosmicRays';
+import { Magnetosphere } from './Magnetosphere';
 import { OrbitAltitudeScale } from './OrbitAltitudeScale';
 
 // Cesium Ion 令牌 - 用于访问 World Terrain 等资源
@@ -101,6 +103,8 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
     selectedSatelliteId,
     selectSatelliteByNorad,
   } = useSatelliteStore();
+
+  const { showMagnetosphere, setShowMagnetosphere } = useSpaceEnvironmentStore();
 
   const { getCurrentTime } = useTimeControlStore();
 
@@ -693,6 +697,7 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
       <RadiationBelts viewer={viewerRef.current} />
       <SolarWind viewer={viewerRef.current} />
       <CosmicRays viewer={viewerRef.current} />
+      <Magnetosphere viewer={viewerRef.current} />
       {/* 轨道高度比例尺 */}
       <OrbitAltitudeScale viewer={viewerRef.current} show={showAltitudeScale} />
       <div className="globe-controls">
@@ -736,6 +741,14 @@ export const GlobeView: React.FC<GlobeViewProps> = ({ is2D = false, onSatelliteC
             onChange={(e) => setShowAltitudeScale(e.target.checked)}
           />
           轨道高度
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showMagnetosphere}
+            onChange={(e) => setShowMagnetosphere(e.target.checked)}
+          />
+          地磁层
         </label>
       </div>
     </div>

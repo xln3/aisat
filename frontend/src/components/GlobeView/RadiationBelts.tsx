@@ -73,7 +73,7 @@ export const RadiationBelts: React.FC<RadiationBeltsProps> = ({ viewer }) => {
 
         // 计算该层的透明度（中心最亮）
         const distFromPeak = Math.abs((r1 + r2) / 2 - peakRadius) / (outerRadius - innerRadius);
-        const layerOpacity = opacity * (1 - distFromPeak * 0.7) * 0.4;
+        const layerOpacity = opacity * (1 - distFromPeak * 0.5);
 
         // 在XZ平面生成半圆弧（左侧和右侧）
         [-1, 1].forEach(side => {
