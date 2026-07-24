@@ -39,7 +39,7 @@ const { Content } = Layout;
 const sourceOptions = [
   { value: 'all', label: '全部采集', icon: <SyncOutlined />, description: 'TLE + Gemini + API' },
   { value: 'tle', label: 'TLE数据', icon: <DatabaseOutlined />, description: '从CelesTrak获取轨道数据' },
-  { value: 'gemini', label: 'Gemini搜索', icon: <RobotOutlined />, description: 'AI搜索特种卫星信息' },
+  { value: 'gemini', label: 'Gemini搜索', icon: <RobotOutlined />, description: 'AI搜索星载AI/专用计算卫星信息' },
   { value: 'api', label: '公开API', icon: <ApiOutlined />, description: 'Spaceflight News + arXiv' },
 ];
 
@@ -253,7 +253,7 @@ export default function AdminPage() {
                 每2小时从 CelesTrak 获取最新的卫星轨道数据（TLE格式），用于计算卫星实时位置
               </Descriptions.Item>
               <Descriptions.Item label={<><RobotOutlined /> Gemini AI搜索</>}>
-                每6小时使用 Gemini + Google 搜索特种卫星（AI、高算力、AI SoC、AIRAN）相关新闻和动态，需配置 AIHUBMIX_API_KEY
+                每6小时使用 Gemini + Google 搜索星载 AI/专用计算卫星相关新闻和动态；结果需保留来源并复核，需配置 AIHUBMIX_API_KEY
               </Descriptions.Item>
               <Descriptions.Item label={<><ApiOutlined /> 公开API同步</>}>
                 每2小时从 Spaceflight News API 和 arXiv 获取卫星相关新闻和学术论文

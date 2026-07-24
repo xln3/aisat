@@ -125,7 +125,7 @@ function MainView() {
             <Card size="small" className="control-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', color: '#8892b0', fontSize: 12 }}>
                 <span>卫星总数: {stats.total_satellites.toLocaleString()}</span>
-                <span>特种卫星: {stats.special_satellites}</span>
+                <span>星载 AI 卫星: {stats.special_satellites}</span>
               </div>
             </Card>
           )}

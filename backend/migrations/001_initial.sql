@@ -1,9 +1,16 @@
--- 特种卫星追踪系统 - 初始数据库结构
--- 使用 TimescaleDB 扩展
+-- 星载 AI / 专用计算卫星追踪系统 - 初始数据库结构
+-- TimescaleDB 是时序性能加速层；不可用时退化为标准 PostgreSQL 表。
 
 -- 启用必要扩展
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE;
+DO $$
+BEGIN
+    CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE;
+EXCEPTION
+    WHEN feature_not_supported OR undefined_file THEN
+        RAISE NOTICE 'TimescaleDB unavailable; using standard PostgreSQL';
+END
+$$;
 
 -- =============================================================================
 -- 信源表
@@ -113,25 +120,37 @@ CREATE TABLE satellite_status (
     PRIMARY KEY (time, satellite_id)
 );
 
--- 转换为 TimescaleDB hypertable
-SELECT create_hypertable('satellite_status', 'time',
-    chunk_time_interval => INTERVAL '1 day',
-    if_not_exists => TRUE
-);
+-- TimescaleDB 存在时转换为 hypertable；标准 PostgreSQL 保留普通时序表。
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'timescaledb') THEN
+        PERFORM create_hypertable(
+            'satellite_status', 'time',
+            chunk_time_interval => INTERVAL '1 day',
+            if_not_exists => TRUE);
+    END IF;
+END
+$$;
 
 -- 创建空间分区以优化按卫星查询
 CREATE INDEX idx_status_satellite ON satellite_status(satellite_id, time DESC);
 
--- 压缩策略 (7天后压缩)
-ALTER TABLE satellite_status SET (
-    timescaledb.compress,
-    timescaledb.compress_segmentby = 'satellite_id',
-    timescaledb.compress_orderby = 'time DESC'
-);
-SELECT add_compression_policy('satellite_status', INTERVAL '7 days', if_not_exists => TRUE);
-
--- 数据保留策略 (保留2年)
-SELECT add_retention_policy('satellite_status', INTERVAL '2 years', if_not_exists => TRUE);
+-- TimescaleDB 专属压缩/保留策略。
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'timescaledb') THEN
+        EXECUTE 'ALTER TABLE satellite_status SET (
+            timescaledb.compress,
+            timescaledb.compress_segmentby = ''satellite_id'',
+            timescaledb.compress_orderby = ''time DESC''
+        )';
+        PERFORM add_compression_policy(
+            'satellite_status', INTERVAL '7 days', if_not_exists => TRUE);
+        PERFORM add_retention_policy(
+            'satellite_status', INTERVAL '2 years', if_not_exists => TRUE);
+    END IF;
+END
+$$;
 
 -- =============================================================================
 -- 卫星动态信息表 ("朋友圈")

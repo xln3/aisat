@@ -32,8 +32,8 @@ export const ViewToggle: React.FC = () => {
   };
 
   const displayModeOptions = [
-    { label: '精简', value: 'minimal', description: '仅显示特种卫星' },
-    { label: '默认', value: 'special', description: '特种卫星 + 导航星座' },
+    { label: '精简', value: 'minimal', description: '仅显示星载 AI 卫星' },
+    { label: '默认', value: 'special', description: '星载 AI 卫星 + 导航星座' },
     { label: '星座', value: 'constellation', description: '按星座筛选' },
     { label: '全部', value: 'all', description: '显示所有卫星' },
   ];
@@ -96,7 +96,7 @@ export const ViewToggle: React.FC = () => {
       {/* 其他选项 */}
       <div className="toggle-section">
         <Space>
-          <span className="toggle-label">高亮特种卫星</span>
+          <span className="toggle-label">高亮星载 AI 卫星</span>
           <Switch
             checked={filters.highlightSpecial}
             onChange={(val) => setFilters({ highlightSpecial: val })}

@@ -1,6 +1,6 @@
-# 特种卫星信息采集与可视化系统
+# 星载 AI/专用计算卫星信息采集与可视化系统
 
-持续采集携带 AI、大算力、嵌入式 AI SoC、AIRAN 等特种卫星的信息，并提供实时 3D/2D 可视化界面。
+持续采集已入轨且有公开证据支持 AI/ML 任务、AI 加速硬件或专用星上智能计算载荷的卫星信息，并提供实时 3D/2D 可视化界面。`special` 是兼容字段，不表示泛化的军用或其他特殊任务卫星。
 
 ## 系统架构
 
@@ -77,7 +77,7 @@ npm run dev
 | N2YO | API | 实时位置 |
 | SatNOGS | API | 卫星元数据 |
 | Spaceflight News API | API | 航天新闻 |
-| Gemini + Google Search | AI 搜索 | 特种卫星动态 |
+| Gemini + Google Search | AI 搜索 | 星载 AI/专用计算卫星动态 |
 
 详细信息见 `/sources` 页面。
 

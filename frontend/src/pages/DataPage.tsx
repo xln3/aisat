@@ -90,7 +90,7 @@ export default function DataPage() {
         <Space>
           <span style={{ color: '#00d4ff' }}>{name}</span>
           {record.is_special && (
-            <Tooltip title="特种卫星">
+            <Tooltip title="星载 AI/专用计算卫星">
               <StarFilled style={{ color: '#faad14' }} />
             </Tooltip>
           )}
@@ -206,7 +206,7 @@ export default function DataPage() {
               ]}
             />
             <Space>
-              <span style={{ color: '#8892b0' }}>仅显示特种卫星:</span>
+              <span style={{ color: '#8892b0' }}>仅显示星载 AI 卫星:</span>
               <Switch
                 checked={showSpecialOnly}
                 onChange={setShowSpecialOnly}
@@ -217,7 +217,7 @@ export default function DataPage() {
               共 {filteredData.length.toLocaleString()} 颗卫星
               {specialCount > 0 && (
                 <span style={{ marginLeft: 8 }}>
-                  (特种: <span style={{ color: '#faad14' }}>{specialCount}</span>)
+                  (星载 AI: <span style={{ color: '#faad14' }}>{specialCount}</span>)
                 </span>
               )}
             </span>

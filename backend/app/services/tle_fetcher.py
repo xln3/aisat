@@ -1,6 +1,6 @@
 """TLE 数据获取服务"""
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Optional
 import aiohttp
 from sqlalchemy import select
@@ -111,6 +111,7 @@ class TLEFetcher:
                     eccentricity = float('0.' + line2[26:33])
                     mean_motion = float(line2[52:63])
                     period = 1440.0 / mean_motion if mean_motion > 0 else 0
+                    epoch = self._parse_tle_epoch(line1)
 
                     satellites.append({
                         "norad_id": norad_id,
@@ -122,6 +123,7 @@ class TLEFetcher:
                         "eccentricity": eccentricity,
                         "mean_motion": mean_motion,
                         "period": period,
+                        "epoch": epoch.isoformat() if epoch else None,
                     })
                 except (ValueError, IndexError) as e:
                     print(f"Failed to parse TLE: {e}")
@@ -132,9 +134,57 @@ class TLEFetcher:
 
         return satellites
 
+    @staticmethod
+    def _parse_tle_epoch(line1: str) -> Optional[datetime]:
+        """Parse the UTC epoch encoded in TLE line 1.
+
+        CelesTrak's three-line TLE response is what the orbit calculator needs,
+        while the previous importer only populated ``tle_epoch`` for JSON
+        responses.  This made freshly downloaded TLE records look undated.
+        """
+        try:
+            yy = int(line1[18:20])
+            day_of_year = float(line1[20:32])
+            year = 1900 + yy if yy >= 57 else 2000 + yy
+            return (
+                datetime(year, 1, 1, tzinfo=timezone.utc)
+                + timedelta(days=day_of_year - 1)
+            )
+        except (TypeError, ValueError, IndexError):
+            return None
+
     async def fetch_all_active(self) -> List[dict]:
-        """获取所有活跃卫星"""
-        return await self.fetch_category("active")
+        """获取所有活跃卫星，并合并可传播 TLE 与 GP 元数据。
+
+        TLE 格式提供 Skyfield 所需的两行轨道数据；GP JSON 提供对象类型、
+        国家、发射/衰减日期等目录字段。两者以 NORAD ID 合并，避免只更新
+        轨道却长期保留陈旧的卫星详情。
+        """
+        tle_result, gp_result = await asyncio.gather(
+            self.fetch_category("active", format="tle"),
+            self.fetch_category("active", format="json"),
+            return_exceptions=True,
+        )
+        tle_rows = [] if isinstance(tle_result, Exception) else tle_result
+        gp_rows = [] if isinstance(gp_result, Exception) else gp_result
+        gp_by_norad = {row["norad_id"]: row for row in gp_rows}
+
+        if not tle_rows:
+            # GP JSON can be converted to TLE by ``_parse_gp_json``.  Keeping
+            # this fallback prevents a text-format endpoint failure from
+            # turning a valid 16k-object catalog refresh into an empty update.
+            return gp_rows
+
+        merged = []
+        for tle in tle_rows:
+            metadata = gp_by_norad.get(tle["norad_id"], {})
+            row = dict(metadata)
+            row.update(tle)
+            # Prefer the explicit GP epoch when present; both are UTC.
+            if metadata.get("epoch"):
+                row["epoch"] = metadata["epoch"]
+            merged.append(row)
+        return merged
 
     async def fetch_multiple_categories(self, categories: List[str]) -> List[dict]:
         """批量获取多个类别
@@ -189,9 +239,29 @@ class TLEFetcher:
                 # 提取 TLE 行
                 tle_line1 = item.get("TLE_LINE1", "")
                 tle_line2 = item.get("TLE_LINE2", "")
+                # CelesTrak 的 GP JSON 通常只给 OMM 字段。用项目已有
+                # sgp4 依赖生成标准 TLE，供现有 Skyfield 接口继续使用。
+                if not tle_line1 or not tle_line2:
+                    try:
+                        from sgp4.api import Satrec
+                        from sgp4 import omm
+                        from sgp4.exporter import export_tle
+                        satrec = Satrec()
+                        omm.initialize(satrec, item)
+                        tle_line1, tle_line2 = export_tle(satrec)
+                    except Exception:
+                        # 目录数据仍可入库；轨道传播接口会明确跳过无 TLE 项。
+                        tle_line1, tle_line2 = "", ""
 
-                # 从 TLE 行提取 NORAD ID
-                norad_id = int(tle_line1[2:7]) if tle_line1 else int(item.get("NORAD_CAT_ID", 0))
+                # GP JSON 的 NORAD_CAT_ID 始终是明确的十进制目录号，应优先使用。
+                # 目录号超过 99999 时，TLE 会采用 Alpha-5（如 A0000），直接
+                # ``int(tle_line1[2:7])`` 会错误丢弃这些合法对象。
+                raw_norad_id = item.get("NORAD_CAT_ID")
+                norad_id = (
+                    int(raw_norad_id)
+                    if raw_norad_id not in (None, "")
+                    else int(tle_line1[2:7])
+                )
 
                 satellites.append({
                     "norad_id": norad_id,
@@ -210,6 +280,17 @@ class TLEFetcher:
                     "country_code": item.get("COUNTRY_CODE"),
                     "launch_date": item.get("LAUNCH_DATE"),
                     "decay_date": item.get("DECAY_DATE"),
+                    "gp_elements": {
+                        key: item.get(key)
+                        for key in (
+                            "MEAN_MOTION", "ECCENTRICITY", "INCLINATION",
+                            "RA_OF_ASC_NODE", "ARG_OF_PERICENTER",
+                            "MEAN_ANOMALY", "EPHEMERIS_TYPE",
+                            "CLASSIFICATION_TYPE", "NORAD_CAT_ID",
+                            "ELEMENT_SET_NO", "REV_AT_EPOCH", "BSTAR",
+                            "MEAN_MOTION_DOT", "MEAN_MOTION_DDOT",
+                        )
+                    },
                 })
             except (ValueError, KeyError) as e:
                 print(f"Failed to parse satellite: {e}")
@@ -245,11 +326,37 @@ class TLEFetcher:
             existing = result.scalar_one_or_none()
 
             if existing:
-                # 更新 TLE 数据
-                existing.tle_line1 = sat_data["tle_line1"]
-                existing.tle_line2 = sat_data["tle_line2"]
+                # 更新轨道和当前目录字段。空值不覆盖已有的人工补充信息。
+                if sat_data.get("tle_line1") and sat_data.get("tle_line2"):
+                    existing.tle_line1 = sat_data["tle_line1"]
+                    existing.tle_line2 = sat_data["tle_line2"]
+                if sat_data.get("name"):
+                    existing.name = sat_data["name"]
+                if sat_data.get("intl_designator"):
+                    existing.intl_designator = sat_data["intl_designator"]
+                if sat_data.get("country_code"):
+                    existing.country_code = sat_data["country_code"]
                 if sat_data.get("epoch"):
                     existing.tle_epoch = datetime.fromisoformat(sat_data["epoch"].replace("Z", "+00:00"))
+                if sat_data.get("decay_date"):
+                    try:
+                        existing.decay_date = datetime.strptime(
+                            sat_data["decay_date"], "%Y-%m-%d"
+                        ).date()
+                        existing.status = "decayed"
+                    except ValueError:
+                        pass
+                elif existing.status in ("unknown", "decayed"):
+                    existing.status = "active"
+                extra = dict(existing.extra_data or {})
+                extra["catalog_refresh"] = {
+                    "source": "celestrak_gp",
+                    "fetched_at": datetime.now(timezone.utc).isoformat(),
+                    "object_type": sat_data.get("object_type"),
+                }
+                if sat_data.get("gp_elements"):
+                    extra["gp_elements"] = sat_data["gp_elements"]
+                existing.extra_data = extra
                 existing.updated_at = datetime.utcnow()
                 stats["updated"] += 1
             else:
@@ -258,10 +365,22 @@ class TLEFetcher:
                     norad_id=norad_id,
                     name=sat_data["name"],
                     intl_designator=sat_data.get("intl_designator"),
-                    tle_line1=sat_data["tle_line1"],
-                    tle_line2=sat_data["tle_line2"],
+                    tle_line1=sat_data.get("tle_line1") or None,
+                    tle_line2=sat_data.get("tle_line2") or None,
                     country_code=sat_data.get("country_code"),
                     status="active" if not sat_data.get("decay_date") else "decayed",
+                    tle_epoch=(
+                        datetime.fromisoformat(sat_data["epoch"].replace("Z", "+00:00"))
+                        if sat_data.get("epoch") else None
+                    ),
+                    extra_data={
+                        "catalog_refresh": {
+                            "source": "celestrak_gp",
+                            "fetched_at": datetime.now(timezone.utc).isoformat(),
+                            "object_type": sat_data.get("object_type"),
+                        },
+                        "gp_elements": sat_data.get("gp_elements") or {},
+                    },
                 )
 
                 # 解析发射日期

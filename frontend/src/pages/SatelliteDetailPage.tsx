@@ -97,7 +97,7 @@ export default function SatelliteDetailPage() {
                 <span style={{ color: '#00d4ff' }}>{sat.name}</span>
                 {sat.is_special && (
                   <Badge count={<StarFilled style={{ color: '#faad14' }} />}>
-                    <Tag color="gold">特种卫星</Tag>
+                    <Tag color="gold">星载 AI/专用计算</Tag>
                   </Badge>
                 )}
               </Space>

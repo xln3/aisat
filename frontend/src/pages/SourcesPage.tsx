@@ -183,7 +183,7 @@ export const SourcesPage: React.FC = () => {
               </Col>
               <Col span={6}>
                 <Statistic
-                  title="特种卫星"
+                  title="星载 AI 卫星"
                   value={stats.special_satellites}
                   valueStyle={{ color: '#cf1322' }}
                 />

@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:16-alpine
+    ports: !override
+      - "55432:5432"
+  backend:
+    ports: !override
+      - "58001:8001"
+
+volumes:
+  pgdata:
+    name: satellite-tracker-pgdata-postgres-compat

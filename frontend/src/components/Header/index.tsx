@@ -38,7 +38,7 @@ export default function Header() {
     <AntHeader className="app-header">
       <div className="header-logo">
         <span className="logo-icon">🛰️</span>
-        <span className="logo-text">特种卫星追踪</span>
+        <span className="logo-text">星载 AI 卫星追踪</span>
       </div>
       <Menu
         mode="horizontal"
