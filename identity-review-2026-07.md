@@ -462,3 +462,28 @@
 | OptiSat | 68418 | 2026-067C | OPTISAT |
 | Pelican-1 | 58296 | 2023-174AS | PELICAN-1 |
 | Dashing Through the Stars / ION | 50993 | 2022-002K | ION SCV-004 |
+
+---
+
+## 2026-07-25 落库记录
+
+依据本报告裁决已执行：
+
+- 绑定：matched 12 条按 verified（9）/corroborated（3）绑定；Φsat-1、巢湖一号经
+  CATNR 补采补行后分别 verified/corroborated 绑定；GHOST-3 展开 verified 绑定；
+  AIRSAT-03/04 与地卫智能应急一号（57582）、泰景三号02（58821）按占位名行以
+  corroborated 0.8 绑定（二级来源映射，待一手证据升级）；
+- 展开：8 个全确认分组展开为 45 条单星行（含 GHOSt-4/5、LIZZIESAT-1/2、
+  PIESAT-2 09-12、PELICAN-2—6、AETHER-3..12、SCS-01 A..M、JILIN-1 09/10、
+  LEMUR-2 ×8），另 GHOST-3、AIRSAT ×2 展开，合计 48 条成员行；
+- 目录补采：CelesTrak GROUP=active 快照为策划子集（不含 46293 等有 GP 数据的
+  对象），已补采 46293/51843 并标记 provenance；55255/54751 CelesTrak 无数据，
+  标记 no-celestrak-data；
+- 再入 5 条（OPS-SAT 44878、Intuition-1 58565、TechEdSat-13 51095、
+  ION SCV-003 48912、天智一号 43710）：notes 记录 NORAD 与再入日期，
+  external_blockers=reentered，待引入历史目录再绑；
+- 勘误：Pelican-1 catalog_year 2024→2023；吉林一号01A01 2023→2022；
+- 派生：is_special=true 共 64 颗（绑定 verified/corroborated 的卫星行）。
+
+终态：verified 26 / corroborated 38 / candidate 26。剩余 candidate 均附
+rationale 与 blockers，继续推进需要新的一手证据（逐星映射或官方 NORAD 确认）。
